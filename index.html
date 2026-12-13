@@ -138,6 +138,7 @@ header button{border-color:var(--on);color:var(--on)}
 .mini i.y::after{display:none}
 .mini i.mv::before,.mini i.mv::after{background:var(--red)}
 .mini.lg{width:56px;gap:5px}.mini.lg i{height:7px;gap:8px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin:-8px 0 20px;font-size:15px}.flow i{font-style:normal;color:var(--mute)}.flow small{color:var(--mute);font-size:13px;width:100%;text-align:center}
 .four{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:24px 0}
 .four .hit{background:var(--card);border:1px solid var(--line);padding:12px;display:flex;gap:12px;align-items:center;border-radius:12px}
 .four small{display:block;color:var(--mute);font-size:13px}
@@ -277,10 +278,11 @@ function render(c,saved){
     const y=h.yao[x.y];return '<div class="hit" tabindex="0" data-yao="'+x.g+':'+x.y+'"><p><span class="tag r">'+tag+'</span>'+(x.g==='ben'?'本卦':'變卦')+esc(gname(h))+'</p><p class="orig">'+esc(y[0]+'：'+y[1])+'</p><p>'+esc(y[3])+'</p></div>'}).join('');
   $('report').innerHTML='<div class="ribbon"><span>'+esc(gname(ben))+'　'+esc(ben.lower+'下'+ben.upper+'上')+'</span></div><p class="sub serif">'+esc(full(ben))+'・'+esc(ben.title)+'</p><p class="qline">問題：'+esc(c.q||'（未填）')+'　｜　類別：'+esc(c.cat)+'</p>'+
   '<div class="fig"><div class="col"><h4>各爻變卦</h4>'+side([5,3,1])+'</div><div class="center"><h4>本卦六爻</h4>'+ylist+'</div><div class="col"><h4>各爻變卦</h4>'+side([4,2,0])+'</div></div>'+
-  '<p class="legend">點任何一爻或一個卦，會跳出詳細解說。<b>紅色</b>是這次的變爻。</p>'+
+  '<p class="legend">點任何一爻或一個卦，會跳出詳細解說。<b>紅色</b>是這次的變爻，也就是事情的轉折點。</p>'+
   '<div class="four">'+card4('本卦・現況',ben,mv,'本卦')+card4('互卦・過程與內在',hx,[],'互卦')+card4('綜卦・換位思考',zg,[],'綜卦')+card4('錯卦・反面與潛在',cu,[],'錯卦')+card4('變卦・結果與走向',bian,[],'變卦')+'</div>'+
+  '<div class="flow"><span class="r-ben"><span class="rpill">本卦</span> 現況</span><i>→</i><span class="r-hu"><span class="rpill">互卦</span> 過程</span><i>→</i><span class="r-bian"><span class="rpill">變爻</span> 轉折點'+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'（無）')+'</span><i>→</i><span class="r-bian"><span class="rpill">變卦</span> 結果</span><small>綜卦看換位思考、錯卦看反面與潛在，作為旁證</small></div>'+
   '<div class="card key"><h3>取辭重點：'+esc(r.t)+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'')+'</h3><p>依朱熹《易學啟蒙》：'+esc(r.d)+'</p><div class="mvl">'+keyText+'</div></div>'+
-  (mv.length?'<div class="card"><h3>變爻爻辭</h3><div class="mvl">'+mv.slice().reverse().map(i=>'<div class="hit" tabindex="0" data-yao="ben:'+i+'"><p class="orig">'+esc(ben.yao[i][0]+'：'+ben.yao[i][1])+'</p><p><span class="tag">白話</span>'+esc(ben.yao[i][3])+'</p><p><span class="tag r">卦理提示</span>'+esc(ben.yao[i][4])+'</p></div>').join('')+'</div><button class="more" data-all="1">看本卦完整六爻</button></div>':'<div class="card"><h3>本卦卦意</h3><p>'+esc(ben.yi)+'</p><button class="more" data-all="1">看本卦完整六爻</button></div>')+
+  (mv.length?'<div class="card"><h3>變爻（轉折點）爻辭</h3><div class="mvl">'+mv.slice().reverse().map(i=>'<div class="hit" tabindex="0" data-yao="ben:'+i+'"><p class="orig">'+esc(ben.yao[i][0]+'：'+ben.yao[i][1])+'</p><p><span class="tag">白話</span>'+esc(ben.yao[i][3])+'</p><p><span class="tag r">卦理提示</span>'+esc(ben.yao[i][4])+'</p></div>').join('')+'</div><button class="more" data-all="1">看本卦完整六爻</button></div>':'<div class="card"><h3>本卦卦意</h3><p>'+esc(ben.yi)+'</p><button class="more" data-all="1">看本卦完整六爻</button></div>')+
   '<div class="card ai"><h3>Claude 批論</h3><p class="note" style="margin-top:0">依問事類別寫出四段：卦意判斷、變爻解說、總結批論、卦理提示。</p><div class="bar2"><button class="main" id="aiBtn">請 Claude 批論</button><span class="st" id="aiSt"></span></div><div class="aiout" id="aiOut"></div><p class="note">易經解讀僅供參考與自我省思，吉凶可以因應而轉化。疾病請以醫師診斷為準，訴訟與金錢周轉請諮詢專業人士。</p></div>'+
   '<div class="tools"><button id="copyBtn">複製整份報告</button><button id="againBtn">重新起卦</button><span class="st" id="copySt"></span></div>';
   $('report').hidden=false;
@@ -307,7 +309,7 @@ function hexDlg(h,role){
 }
 function yaoDlg(h,i,label){
   const y=h.yao[i],m=cur&&h===D[cur.g[0]]&&cur.mv.includes(i);
-  openDlg((label||gname(h))+'・'+y[0]+(m?'（變爻）':''),'<p class="orig" style="font-size:20px">'+esc(y[0]+'：'+y[1])+'</p><p>'+esc(y[2])+'</p><div class="blk"><span class="tag">白話</span>'+esc(y[3])+'</div><div class="blk"><span class="tag r">卦理提示</span>'+esc(y[4])+'</div><div class="blk"><span class="tag">爻位分析</span><p class="pos">'+esc(posText(h,i))+'</p></div>'+(i<6?'<div class="blk"><span class="tag">這一爻變動後</span><p>變成「'+esc(gname(flip(h,i)))+'」（'+esc(full(flip(h,i)))+'）</p></div>':''));
+  openDlg((label||gname(h))+'・'+y[0]+(m?'（變爻・轉折點）':''),'<p class="orig" style="font-size:20px">'+esc(y[0]+'：'+y[1])+'</p><p>'+esc(y[2])+'</p><div class="blk"><span class="tag">白話</span>'+esc(y[3])+'</div><div class="blk"><span class="tag r">卦理提示</span>'+esc(y[4])+'</div><div class="blk"><span class="tag">爻位分析</span><p class="pos">'+esc(posText(h,i))+'</p></div>'+(i<6?'<div class="blk"><span class="tag">這一爻變動後</span><p>變成「'+esc(gname(flip(h,i)))+'」（'+esc(full(flip(h,i)))+'）</p></div>':''));
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-hex],[data-yao],[data-all]');if(!t||!D.length)return;
@@ -330,13 +332,13 @@ function promptText(){
   const timing=pk?'主要取辭在'+(pk.g==='ben'?'本卦':'變卦')+'第 '+(pk.y+1)+' 爻，從這一爻走到上爻還有 '+(6-pk.y)+' 步（傅佩榮的推算法：以變爻到卦終的步數，配合問題的性質選用天、週、月或年為單位）。':'這次以卦辭為主，時機請從卦象整體判斷。';
   return '你是一位精通《周易》的解卦老師，用台灣常用的繁體中文，語氣溫和務實。解卦原則：吉凶不是定數，重點在於如何因應與修正自己（善易者不卜的精神），所以每個判斷都要給出可行的方向。\n\n'+
   '【個案問題】'+(c.q||'未提供具體問題，請以整體運勢解讀')+'\n【問事類別】'+c.cat+'\n'+
-  g('本卦・現況',ben)+g('互卦・過程與內在',hx,'，取本卦二三四爻為下卦、三四五爻為上卦')+g('綜卦・換位思考（對方或另一個角度）',zg,'，本卦上下顛倒')+g('錯卦・反面與潛在面',cu,'，本卦六爻陰陽全反')+g('變卦・結果',bian)+
-  '【變爻】'+(c.mv.length?'\n'+c.mv.map(i=>line(ben,i)).join('\n'):'無變爻')+'\n'+
+  '【解卦架構】本卦＝現況，互卦＝過程，變爻＝轉折點，變卦＝結果；綜卦（換位思考）與錯卦（反面）作為旁證。\n'+g('本卦・現況',ben)+g('互卦・過程與內在',hx,'，取本卦二三四爻為下卦、三四五爻為上卦')+g('綜卦・換位思考（對方或另一個角度）',zg,'，本卦上下顛倒')+g('錯卦・反面與潛在面',cu,'，本卦六爻陰陽全反')+g('變卦・結果',bian)+
+  '【變爻（事情發生轉折的節點）】'+(c.mv.length?'\n'+c.mv.map(i=>line(ben,i)).join('\n'):'無變爻')+'\n'+
   '【朱熹取辭】'+r.t+'：'+r.d+'\n'+main+'\n【時機推算】'+timing+'\n\n'+
   '請只輸出純文字，不要用 Markdown 符號（不要 # 或 **），依下面四段，每段標題單獨一行、格式完全照寫：\n'+
   '【卦意判斷】\n從本卦、互卦、綜卦、錯卦、變卦的卦辭與卦象，對照「'+c.cat+'」這一類，寫 3 到 5 點判斷，每點一行，以「・」開頭，要扣緊個案問題。\n'+
   '【變爻解說】\n'+(c.mv.length?'每一個變爻寫一小段：先寫爻位與爻辭原文，再說明這一爻放在個案的問題上代表什麼，可以引用爻位分析（當位、相應、乘剛）。標出主要取辭的那一爻。':'這次沒有變爻，說明以本卦卦辭為準，並解釋卦辭對這個問題的意思。')+'\n'+
-  '【總結批論】\n吉凶傾向：（大吉、吉、小吉、平、小凶、凶之一，再用一句話說明）\n現況：\n過程：\n結果：\n時機：（依上面的時機推算，說明大約多久、什麼時候適合行動或等待）\n'+
+  '【總結批論】\n吉凶傾向：（大吉、吉、小吉、平、小凶、凶之一，再用一句話說明）\n現況：（本卦）\n過程：（互卦）\n轉折點：（變爻，說明在什麼情況下會出現轉折）\n結果：（變卦）\n時機：（依上面的時機推算，說明大約多久、什麼時候適合行動或等待）\n'+
   '【卦理提示】\n針對個案問事的方向，寫 3 點具體可行的提醒或做法，每點一行，以「・」開頭。\n\n'+
   '要求：以主要取辭為判斷重點；引用原文時要用上面提供的文字，不要自己改字；不要做絕對的保證或恐嚇；如果類別是疾病，要提醒以醫師診斷為準；如果是訴訟或周轉，要提醒諮詢專業人士。全文約 700 到 1000 字。';
 }
