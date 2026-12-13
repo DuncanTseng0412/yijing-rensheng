@@ -8,7 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6efe0,#1b140c);--card:light-dark(#fffaf0,#251c12);--ink:light-dark(#2b2116,#efe4cf);--mute:light-dark(#6e5d47,#bfae92);--gold:light-dark(#9a6a26,#d9a65a);--goldbg:light-dark(#eedfc2,#3a2b18);--line:light-dark(#dcc9a4,#4a3a24);--red:light-dark(#b0322a,#ec7a6e);--redbg:light-dark(#f8e1dc,#3d1d18);--yang:light-dark(#8a5a1c,#d9a65a);--on:light-dark(#fffaf0,#1b140c)}
+:root{color-scheme:light dark;--bg:light-dark(#f6efe0,#1b140c);--card:light-dark(#fffaf0,#251c12);--ink:light-dark(#2b2116,#efe4cf);--mute:light-dark(#6e5d47,#bfae92);--gold:light-dark(#9a6a26,#d9a65a);--goldbg:light-dark(#eedfc2,#3a2b18);--line:light-dark(#dcc9a4,#4a3a24);--red:light-dark(#b0322a,#ec7a6e);--redbg:light-dark(#f8e1dc,#3d1d18);--yang:light-dark(#8a5a1c,#d9a65a);--on:light-dark(#fffaf0,#1b140c);--c-ben:light-dark(#9a6a26,#e0b064);--b-ben:light-dark(#f3e4c4,#3a2b16);--c-hu:light-dark(#1f7a6b,#5ec9b5);--b-hu:light-dark(#dcefe9,#14302b);--c-zong:light-dark(#2f5fa8,#86aef0);--b-zong:light-dark(#e1e9f6,#18243a);--c-cuo:light-dark(#7a4a9e,#c39be6);--b-cuo:light-dark(#ece2f4,#2a1d36);--c-bian:light-dark(#b0322a,#ec7a6e);--b-bian:light-dark(#f8e1dc,#3d1d18)}
+.r-ben{--rc:var(--c-ben);--rb:var(--b-ben)}.r-hu{--rc:var(--c-hu);--rb:var(--b-hu)}.r-zong{--rc:var(--c-zong);--rb:var(--b-zong)}.r-cuo{--rc:var(--c-cuo);--rb:var(--b-cuo)}.r-bian{--rc:var(--c-bian);--rb:var(--b-bian)}
+.rbox{background:var(--rb)!important;border:1px solid var(--rc)!important;border-top:6px solid var(--rc)!important}
+.rbox .mini i:not(.mv)::before,.rbox .mini i:not(.mv)::after{background:var(--rc)}
+.rpill{display:inline-block;background:var(--rc);color:var(--on);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -249,7 +253,7 @@ function previews(){
 }
 function confirmView(){
   const ben=hexOf(sel.bu,sel.bl),bian=hexOf(sel.vu,sel.vl),mv=movesOf(ben,bian),r=rule(ben,bian,mv);
-  const c=(t,h,m)=>'<div>'+mini(h,m||[],1)+'<small>'+t+'</small><strong>'+esc(gname(h))+'</strong><small>'+esc(full(h))+'</small></div>';
+  const c=(t,h,m)=>'<div class="rbox r-'+{'本卦':'ben','互卦':'hu','綜卦':'zong','錯卦':'cuo','變卦':'bian'}[t.slice(0,2)]+'">'+mini(h,m||[],1)+'<small><span class="rpill">'+t.slice(0,2)+'</span> '+t.slice(3)+'</small><strong>'+esc(gname(h))+'</strong><small>'+esc(full(h))+'</small></div>';
   $('confirm').innerHTML='<div class="qbox"><b>問題：</b>'+esc($('q').value.trim()||'（未填，將以整體運勢解讀）')+'<br><b>類別：</b>'+esc(cat)+'</div><div class="sum">'+c('本卦・現況',ben,mv)+c('互卦・過程',huOf(ben))+c('綜卦・換位',zongOf(ben))+c('錯卦・反面',cuoOf(ben))+c('變卦・結果',bian)+'</div><p class="qbox" style="margin-top:14px"><b>'+esc(r.t)+(mv.length?'：'+esc(mv.map(i=>ben.yao[i][0]).join('、')):'')+'</b>　'+esc(r.d)+'</p>';
 }
 function go(n){
@@ -267,7 +271,7 @@ function render(c,saved){
   cur={...c,mv,r};
   const side=idx=>idx.map(i=>{const v=flip(ben,i);return '<div class="vb hit'+(mv.includes(i)?' mv':'')+'" tabindex="0" data-hex="'+(v.n-1)+'"><span>'+esc(ben.yao[i][0])+'變</span>'+mini(v,[i])+'<b>'+esc(gname(v))+'</b></div>'}).join('');
   const ylist=[5,4,3,2,1,0].map(i=>'<div class="ln hit'+(mv.includes(i)?' mv':'')+'" tabindex="0" data-yao="ben:'+i+'"><div class="bar">'+(ben.p[i]?'<i></i>':'<i></i><i></i>')+'</div><span>'+esc(ben.yao[i][0])+'</span></div>').join('');
-  const card4=(t,h,m,role)=>'<div class="hit" tabindex="0" data-hex="'+(h.n-1)+'" data-role="'+role+'">'+mini(h,m||[],1)+'<span><small>'+t+'</small><strong>'+esc(gname(h))+'</strong><em>點我看詳解</em></span></div>';
+  const card4=(t,h,m,role)=>'<div class="hit rbox r-'+{'本卦':'ben','互卦':'hu','綜卦':'zong','錯卦':'cuo','變卦':'bian'}[role]+'" tabindex="0" data-hex="'+(h.n-1)+'" data-role="'+role+'">'+mini(h,m||[],1)+'<span><small><span class="rpill">'+role+'</span><br>'+t.slice(3)+'</small><strong>'+esc(gname(h))+'</strong><em>點我看詳解</em></span></div>';
   const keyText=r.p.map(x=>{const h=x.g==='ben'?ben:bian;const tag=x.sec?'參看':'主要';
     if(x.y<0)return '<div class="hit" tabindex="0" data-hex="'+(h.n-1)+'"><p><span class="tag r">'+tag+'</span>'+(x.g==='ben'?'本卦':'變卦')+esc(gname(h))+'卦辭</p><p class="orig">'+esc(h.gua)+'</p><p>'+esc(h.bh)+'</p></div>';
     const y=h.yao[x.y];return '<div class="hit" tabindex="0" data-yao="'+x.g+':'+x.y+'"><p><span class="tag r">'+tag+'</span>'+(x.g==='ben'?'本卦':'變卦')+esc(gname(h))+'</p><p class="orig">'+esc(y[0]+'：'+y[1])+'</p><p>'+esc(y[3])+'</p></div>'}).join('');
@@ -299,7 +303,7 @@ function triInfo(h){
 }
 function hexDlg(h,role){
   const mvs=cur&&role==='本卦'?cur.mv:[];
-  openDlg((role?role+'：':'')+gname(h)+'（'+full(h)+'）','<p>'+mini(h,mvs,1)+'</p><p>'+esc(h.yi)+'</p><div class="blk"><span class="tag">卦辭</span><p class="orig">'+esc(h.gua)+'</p><p><span class="tag">白話</span>'+esc(h.bh)+'</p></div><div class="blk"><p>'+esc(h.tuan)+'</p><p>'+esc(h.daxiang)+'</p></div><div class="blk"><span class="tag">卦象參考</span>'+triInfo(h)+'</div><div class="blk"><span class="tag">六爻</span><div class="yl">'+h.yao.map((_,i)=>i).filter(i=>i<6).reverse().map(i=>'<div class="hit'+(mvs.includes(i)?' mv':'')+'" tabindex="0" data-yao="hex'+(h.n-1)+':'+i+'"><span class="orig">'+esc(h.yao[i][0]+'：'+h.yao[i][1])+'</span></div>').join('')+'</div></div>');
+  openDlg((role?role+'：':'')+gname(h)+'（'+full(h)+'）',(role?'<p class="r-'+{'本卦':'ben','互卦':'hu','綜卦':'zong','錯卦':'cuo','變卦':'bian'}[role]+'"><span class="rpill">'+role+'</span></p>':'')+'<p>'+mini(h,mvs,1)+'</p><p>'+esc(h.yi)+'</p><div class="blk"><span class="tag">卦辭</span><p class="orig">'+esc(h.gua)+'</p><p><span class="tag">白話</span>'+esc(h.bh)+'</p></div><div class="blk"><p>'+esc(h.tuan)+'</p><p>'+esc(h.daxiang)+'</p></div><div class="blk"><span class="tag">卦象參考</span>'+triInfo(h)+'</div><div class="blk"><span class="tag">六爻</span><div class="yl">'+h.yao.map((_,i)=>i).filter(i=>i<6).reverse().map(i=>'<div class="hit'+(mvs.includes(i)?' mv':'')+'" tabindex="0" data-yao="hex'+(h.n-1)+':'+i+'"><span class="orig">'+esc(h.yao[i][0]+'：'+h.yao[i][1])+'</span></div>').join('')+'</div></div>');
 }
 function yaoDlg(h,i,label){
   const y=h.yao[i],m=cur&&h===D[cur.g[0]]&&cur.mv.includes(i);
