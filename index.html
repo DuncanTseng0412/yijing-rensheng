@@ -38,7 +38,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 </style>
 <header><div class="wrap">
 <h1>白話易經解卦</h1>
-<p>本卦・互卦・綜卦・錯卦・變卦　<span style="border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px">版本 v2.0</span></p>
+<p>本卦・互卦・綜卦・錯卦・變卦　<span style="border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px">版本 v2.1</span></p>
 <span class="sp"></span>
 <button id="installBtn" hidden>安裝成桌面程式</button>
 <button id="histBtn">解卦紀錄</button>
@@ -171,6 +171,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 .aiout{display:grid;gap:12px;margin-top:12px}
 .aiout:empty{display:none}
 .aic{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--bg)}
+.aim{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-top:10px}.aim textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .aic.evo{border:2px solid var(--ink);background:var(--card)}.aic.evo div{font-size:17px;line-height:1.95}
 .aic.sum2{border:2px solid var(--red);background:var(--card)}.aic.rbox h4{color:var(--rc)}
 .aic h4{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:18px;color:var(--ink)}
@@ -401,14 +402,16 @@ function render(c,saved){
   '<div class="flow"><span class="r-ben"><span class="rpill">本卦</span> 現況</span><i>→</i><span class="r-hu"><span class="rpill">互卦</span> 過程</span><i>→</i><span class="r-bian"><span class="rpill">變爻</span> 轉折點'+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'（無）')+'</span><i>→</i><span class="r-bian"><span class="rpill">變卦</span> 結果</span><small>綜卦看換位思考、錯卦看反面與潛在，作為旁證</small></div>'+
   '<div class="card"><h3>事件演變圖：體用生剋</h3><p class="note" style="margin-top:0">依梅花易數：把本卦分成「體卦」（你自己）和「用卦」（對方或所問的事），看開始→過程→結果每個階段，對你是助力還是阻力。</p>'+tyHTML(tiyong(ben,bian,mv))+'</div>'+
   '<div class="card"><h3>六爻納甲盤：'+esc(c.cat)+'</h3><p class="note" style="margin-top:0">依京房八宮納甲排出六親、世應與日月旺衰，並依問事類別找出「用神」（代表所問之事的那一爻）。</p>'+njHTML(njOf(c))+'</div>'+
-  '<div class="card ai"><h3>輝哥建議：事件的前因後果</h3><p class="note" style="margin-top:0">把本卦→互卦→變爻→變卦當成同一件事的演變，說明因為什麼、所以會怎樣，再用綜卦、錯卦補充提醒。</p><div class="bar2"><button class="main" id="aiBtn">產生輝哥建議</button><span class="st" id="aiSt"></span></div><div class="aiout" id="aiOut"></div><p class="note"><b>免責聲明：</b>解卦內容僅供參考與自我省思，不構成任何專業意見或結果保證；「輝哥建議」由 AI 撰寫，可能有誤。健康、法律、投資與周轉等事項請諮詢專業人士，一切決定由使用者自行負責。<a href="#disclaimer">完整聲明</a></p></div>'+
+  '<div class="card ai"><h3>輝哥建議：事件的前因後果</h3><p class="note" style="margin-top:0">把本卦→互卦→變爻→變卦當成同一件事的演變，說明因為什麼、所以會怎樣，再用綜卦、錯卦補充提醒。</p><div class="bar2"><button class="main" id="aiBtn">產生輝哥建議</button><span class="st" id="aiSt"></span></div><div id="aiManual" class="aim" hidden><p><b>①</b> <button id="cpPrompt">複製提示詞</button> <span class="st" id="cpSt"></span></p><p><b>②</b> 打開你自己的 Claude（claude.ai）或 ChatGPT，貼上並送出。</p><p><b>③</b> 把 AI 的回覆整段複製，貼在下面，按「顯示成報告」。</p><textarea id="aiPaste" placeholder="把 AI 的回覆貼在這裡"></textarea><p><button class="main" id="aiShow">顯示成報告</button></p></div><div class="aiout" id="aiOut"></div><p class="note"><b>免責聲明：</b>解卦內容僅供參考與自我省思，不構成任何專業意見或結果保證；「輝哥建議」由 AI 撰寫，可能有誤。健康、法律、投資與周轉等事項請諮詢專業人士，一切決定由使用者自行負責。<a href="#disclaimer">完整聲明</a></p></div>'+
   '<div class="card story"><h3>各卦白話參考</h3><p class="note" style="margin-top:0">下面是每個卦本身的白話說明，依現況→過程→轉折→結果排列，供對照；事件的前因後果請看上方的輝哥建議。</p>'+storyParts(c).map(([role,t,who,txt],k)=>'<div class="st r-'+role+(k>3?' side':'')+'"><p><span class="rpill">'+t+'</span> <small>'+esc(who)+'</small></p><p>'+esc(txt)+'</p></div>').join('')+'</div>'+
   '<div class="card key"><h3>取辭重點：'+esc(r.t)+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'')+'</h3><p>依朱熹《易學啟蒙》：'+esc(r.d)+'</p><div class="mvl">'+keyText+'</div></div>'+
   (mv.length?'<div class="card"><h3>變爻（轉折點）爻辭</h3><div class="mvl">'+mv.slice().reverse().map(i=>'<div class="hit" tabindex="0" data-yao="ben:'+i+'"><p class="orig">'+esc(ben.yao[i][0]+'：'+ben.yao[i][1])+'</p><p><span class="tag">白話</span>'+esc(ben.yao[i][3])+'</p><p><span class="tag r">卦理提示</span>'+esc(ben.yao[i][4])+'</p></div>').join('')+'</div><button class="more" data-all="1">看本卦完整六爻</button></div>':'<div class="card"><h3>本卦卦意</h3><p>'+esc(ben.yi)+'</p><button class="more" data-all="1">看本卦完整六爻</button></div>')+
   '<div class="tools"><button class="main" id="pdfBtn">下載 PDF 報告</button><button id="copyBtn">複製整份報告</button><button id="againBtn">重新起卦</button><span class="st" id="copySt"></span></div>';
   $('report').hidden=false;
   if(saved&&c.ai){showAI(c.ai);$('aiBtn').textContent='重新產生'}
-  aiReady();$('aiBtn').onclick=runAI;$('copyBtn').onclick=copyAll;$('pdfBtn').onclick=makePDF;$('againBtn').onclick=()=>{$('report').hidden=true;go(0)};
+  aiReady();$('aiBtn').onclick=runAI;
+  $('cpPrompt').onclick=async()=>{$('cpSt').textContent=(await copyText(promptText()))?'已複製，請貼到 Claude 或 ChatGPT。':'複製失敗，請重新整理後再試。'};
+  $('aiShow').onclick=()=>{const t=$('aiPaste').value.trim();if(!t){$('cpSt').textContent='請先貼上 AI 的回覆';return}showAI(t);cur.ai=t;saveHist();$('aiManual').hidden=true;$('aiSt').textContent='已顯示。要重新貼上，請重新整理此報告。'};$('copyBtn').onclick=copyAll;$('pdfBtn').onclick=makePDF;$('againBtn').onclick=()=>{$('report').hidden=true;go(0)};
 }
 
 /* 梅花易數：體用生剋 */
@@ -531,11 +534,17 @@ function showAI(text){
   (parts.length?parts:[['輝哥建議',text]]).forEach(([t,b])=>{const role=(SEC.find(x=>x[0]===t)||[])[1];const d=document.createElement('div');d.className='aic'+(role?' rbox r-'+role:'')+(t==='總和報告'?' sum2':'')+(t==='事件演變'?' evo':'');const h=document.createElement('h4');h.textContent=t==='卦意判斷'?'卦意判斷：'+cur.cat:t;const p=document.createElement('div');p.textContent=b.trim();d.append(h,p);out.append(d)});
 }
 let sampleFn=null,busy=false;
+const OFFLINE=typeof claude==='undefined';
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e2){return false}}}
+function manualAI(){
+  const box=$('aiManual');if(!box)return;box.hidden=false;$('aiBtn').hidden=true;
+  $('aiSt').textContent=OFFLINE?'離線版：請用下面三個步驟，借助你自己的 Claude 或 ChatGPT 產生輝哥建議。':'目前這個視窗無法直接產生輝哥建議，可以改用下面的方式。';
+}
 async function aiReady(){
   if(!$('aiSt'))return;
-  if(sampleFn===null){$('aiSt').textContent='正在準備…';try{sampleFn=await claude.use('sample')}catch(e){sampleFn=false}}
+  if(sampleFn===null){if(OFFLINE)sampleFn=false;else{$('aiSt').textContent='正在準備…';try{sampleFn=await claude.use('sample')}catch(e){sampleFn=false}}}
   if(!$('aiSt'))return;
-  if(!sampleFn){$('aiBtn').hidden=true;$('aiSt').textContent='目前這個視窗無法產生輝哥建議，上面的原文與白話解卦仍可使用。'}
+  if(!sampleFn){manualAI()}
   else $('aiSt').textContent=$('aiOut').children.length?'':'按下按鈕，依問題與卦象產生完整的輝哥建議。';
 }
 async function runAI(){
@@ -579,8 +588,8 @@ function pdfHTML(){
 let dlFn=null;
 async function makePDF(){
   const st=$('copySt'),btn=$('pdfBtn');
-  if(dlFn===null){try{dlFn=await claude.use('downloads')}catch(e){dlFn=false}}
-  if(!dlFn){st.textContent='這個視窗無法下載檔案，請在 claude.ai 或桌面程式中開啟。';return}
+  if(dlFn===null){if(OFFLINE)dlFn=false;else try{dlFn=await claude.use('downloads')}catch(e){dlFn=false}}
+  if(!dlFn&&!OFFLINE){st.textContent='這個視窗無法下載檔案，請在 claude.ai 或桌面程式中開啟。';return}
   btn.disabled=true;st.textContent='正在產生 PDF…';
   try{
     await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -604,9 +613,10 @@ async function makePDF(){
       y+=h;page++;
     }
     const ben=D[cur.g[0]],d=cur.t.slice(0,10).replace(/\//g,'');
-    await dlFn.save({filename:'易經解卦報告_'+d+'_'+gname(ben)+'.pdf',data:pdf.output('blob')});
+    const fn='易經解卦報告_'+d+'_'+gname(ben)+'.pdf';
+    if(OFFLINE)pdf.save(fn);else await dlFn.save({filename:fn,data:pdf.output('blob')});
     st.textContent='PDF 已下載。';
-  }catch(e){st.textContent=e&&e.code==='declined'?'已取消下載。':'PDF 產生失敗，請再試一次。'}
+  }catch(e){st.textContent=e&&e.code==='declined'?'已取消下載。':OFFLINE?'PDF 產生失敗：產生 PDF 需要連上網路，請確認網路後再試。':'PDF 產生失敗，請再試一次。'}
   finally{btn.disabled=false;$('pdfRoot').innerHTML=''}
 }
 
@@ -619,7 +629,7 @@ function reportText(){
   '【本卦 '+gname(ben)+'（'+full(ben)+'）】',ben.yi,ben.gua,'白話：'+ben.bh,ben.tuan,ben.daxiang,'','【變爻】',...(c.mv.length?c.mv.map(i=>yt(ben,i)):['  無']),'',
   ...gt('互卦',hx),...gt('綜卦',zg),...gt('錯卦',cu),...gt('變卦',bian),...r.p.filter(x=>x.g==='bian'&&x.y>=0).map(x=>yt(bian,x.y)),'',c.ai||'','','【免責聲明】','本工具依《周易》原文與傳統解卦方法提供參考解讀，內容僅供個人省思、學習與參考，不構成任何專業意見，也不保證任何結果。','「輝哥建議」由 AI 依卦象自動撰寫，可能有不完整或不正確之處，請自行判斷。','涉及健康與疾病，請以醫師的診斷與治療為準；涉及法律與訴訟，請諮詢律師；涉及投資、買賣、借貸與周轉，請諮詢合格的財務或金融專業人士。','任何決定與行動，仍由使用者自行判斷並承擔結果，本工具及製作者不負任何法律責任。','解卦紀錄只存在你自己的瀏覽器中，不會上傳；個案的個人資料請自行妥善保管。'].join('\n');
 }
-async function copyAll(){try{await navigator.clipboard.writeText(reportText());$('copySt').textContent='已複製，可以貼到 Word 或 LINE。'}catch(e){$('copySt').textContent='這個視窗不允許複製，請改用滑鼠選取文字。'}}
+async function copyAll(){$('copySt').textContent=(await copyText(reportText()))?'已複製，可以貼到 Word 或 LINE。':'這個視窗不允許複製，請改用滑鼠選取文字。'}
 function saveHist(){const list=store.get().filter(x=>x.id!==cur.id);list.unshift({id:cur.id,t:cur.t,q:cur.q,cat:cur.cat,g:cur.g,date:cur.date,sex:cur.sex,mb:cur.mb,ai:cur.ai||''});store.set(list)}
 function showHist(){
   const list=store.get();
@@ -639,7 +649,7 @@ $('goBtn').onclick=()=>{
   setTimeout(()=>{if(sampleFn)runAI()},300);
 };
 
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.forEach(h=>byKey[key(h.p)]=h);previews()}).catch(()=>{$('e0').textContent='卦象資料載入失敗，請重新整理頁面。'});
+(window.YJ_DATA?Promise.resolve(window.YJ_DATA):fetch('data.json').then(r=>r.json())).then(d=>{D=d;D.forEach(h=>byKey[key(h.p)]=h);previews()}).catch(()=>{$('e0').textContent='卦象資料載入失敗，請重新整理頁面。'});
 {const d=new Date(),pad=n=>String(n).padStart(2,'0');$('qDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('qMonth').innerHTML+=BR.map(b=>'<option value="'+b+'">'+b+'月</option>').join('')}
 go(0);window.scrollTo(0,0);
 (async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&!dk.fs){const s=await dk.install.state();if(s==='available'||s==='installed'){const b=$('installBtn');b.hidden=false;b.textContent=s==='installed'?'開啟桌面程式':'安裝成桌面程式';b.onclick=()=>s==='installed'?dk.install.open?.():dk.install.request()}}}catch(e){}})();
