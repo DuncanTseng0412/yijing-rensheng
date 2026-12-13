@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白話易經解卦</title>
+<meta name="claude:search" content="易經解卦工具：分四個步驟輸入問題、問事類別、本卦與變卦的上下卦，自動算出互卦、綜卦、錯卦與變爻，依朱熹取辭規則找出重點，點選卦或爻會跳出小視窗顯示原文、白話、爻位分析與卦理提示，再請 Claude 寫出卦意判斷、變爻解說、總結批論與卦理提示。米色紙底、棕金色調，像一本圖解周易書。也可稱為周易占卦、卜卦解讀、白話易經。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6efe0,#1b140c);--card:light-dark(#fffaf0,#251c12);--ink:light-dark(#2b2116,#efe4cf);--mute:light-dark(#6e5d47,#bfae92);--gold:light-dark(#9a6a26,#d9a65a);--goldbg:light-dark(#eedfc2,#3a2b18);--line:light-dark(#dcc9a4,#4a3a24);--red:light-dark(#b0322a,#ec7a6e);--redbg:light-dark(#f8e1dc,#3d1d18);--yang:light-dark(#8a5a1c,#d9a65a);--on:light-dark(#fffaf0,#1b140c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"Noto Serif TC",serif}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold);padding:0 18px;font-weight:500}
+button.main{background:var(--gold);color:var(--on)}
+button:focus-visible,textarea:focus-visible,.hit:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--gold);color:var(--on)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-block:16px}
+header h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;letter-spacing:.04em}
+header p{margin:0;font-size:15px;opacity:.92}
+header .sp{flex:1}
+header button{border-color:var(--on);color:var(--on)}
+</style>
+<header><div class="wrap">
+<h1>白話易經解卦</h1>
+<p>本卦・互卦・綜卦・錯卦・變卦</p>
+<span class="sp"></span>
+<button id="installBtn" hidden>安裝成桌面程式</button>
+<button id="histBtn">解卦紀錄</button>
+</div></header>
+
+<style>
+.steps{display:flex;gap:6px;margin:22px 0 14px;padding:0;list-style:none}
+.steps li{flex:1;text-align:center;font-size:14px;color:var(--mute)}
+.steps li::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.steps li.on{color:var(--gold);font-weight:700}
+.steps li.on::before,.steps li.done::before{background:var(--gold)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel h2{margin:0 0 4px;font-size:24px;color:var(--gold)}
+.panel .lead{margin:0 0 16px;color:var(--mute)}
+.panel textarea{width:100%;min-height:90px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
+.lbl{display:block;font-weight:700;margin:16px 0 8px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats button{min-height:40px;padding:0 14px;border-color:var(--line);color:var(--ink);font-weight:400}
+.cats button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--on)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px;align-items:start}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{min-height:52px;padding:2px;border-color:var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:14px;font-weight:400}
+.chip b{font-size:22px;font-weight:400;color:var(--gold)}
+.chip[aria-pressed=true] b{color:var(--on)}
+.prev{background:var(--goldbg);border-radius:14px;padding:16px;text-align:center;position:sticky;top:10px}
+.prev small{display:block;color:var(--mute);font-size:13px}
+.prev strong{display:block;font-family:"Noto Serif TC",serif;font-size:26px;line-height:1.3}
+.prev .note{font-size:14px;color:var(--red);margin-top:6px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:22px}
+.nav .err{color:var(--red);font-size:14px;flex:1;text-align:right}
+.sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum small{display:block;color:var(--mute);font-size:13px}
+.sum strong{font-family:"Noto Serif TC",serif;font-size:20px}
+.qbox{background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+@media(max-width:700px){.pick{grid-template-columns:1fr}.prev{position:static;order:-1}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}}
+</style>
+<main class="wrap">
+<ol class="steps" id="steps"><li>① 問題</li><li>② 本卦</li><li>③ 變卦</li><li>④ 確認</li></ol>
+
+<section class="panel" data-step="0">
+<h2>想問什麼？</h2><p class="lead">寫下個案想問的問題，再選一個問事類別。</p>
+<textarea id="q" placeholder="明年適合換工作嗎？"></textarea>
+<span class="lbl">問事類別</span><div class="cats" id="cats"></div>
+<div class="nav"><span></span><span class="err" id="e0"></span><button class="main" data-go="1">下一步：本卦</button></div>
+</section>
+
+<section class="panel" data-step="1" hidden>
+<h2>本卦</h2><p class="lead">依起卦結果，分別點選上卦和下卦。</p>
+<div class="pick"><div><span class="lbl">上卦（外卦）</span><div class="chips" data-k="bu"></div><span class="lbl">下卦（內卦）</span><div class="chips" data-k="bl"></div></div>
+<div class="prev" id="p1"></div></div>
+<div class="nav"><button data-go="0">上一步</button><button class="main" data-go="2">下一步：變卦</button></div>
+</section>
+
+<section class="panel" data-step="2" hidden>
+<h2>變卦</h2><p class="lead">點選變卦的上卦和下卦，程式會比對出哪幾爻在變。</p>
+<div class="pick"><div><span class="lbl">上卦（外卦）</span><div class="chips" data-k="vu"></div><span class="lbl">下卦（內卦）</span><div class="chips" data-k="vl"></div></div>
+<div class="prev" id="p2"></div></div>
+<div class="nav"><button data-go="1">上一步</button><button class="main" data-go="3">下一步：確認</button></div>
+</section>
+
+<section class="panel" data-step="3" hidden>
+<h2>確認起卦結果</h2><p class="lead">互卦、綜卦、錯卦已依本卦自動算好。沒問題就開始解卦。</p>
+<div id="confirm"></div>
+<div class="nav"><button data-go="2">上一步</button><button class="main" id="goBtn">開始解卦</button></div>
+</section>
+</main>
+
+<style>
+#report{padding-block:30px 70px}
+.ribbon{display:flex;justify-content:center;margin:0 0 4px}
+.ribbon span{background:var(--gold);color:var(--on);border-radius:999px;padding:6px 30px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(24px,4vw,34px);line-height:1.2}
+.sub{text-align:center;color:var(--mute);margin:0}
+.qline{text-align:center;margin:4px 0 18px;font-size:15px}
+.fig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:clamp(8px,2vw,20px);max-width:740px;margin:0 auto}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:8px;background:var(--goldbg);border-radius:12px;padding:10px 8px}
+.col h4,.center h4{margin:0;text-align:center;font-size:14px;color:var(--on);background:var(--gold);border-radius:6px;padding:2px 0}
+.hit{cursor:pointer;border-radius:8px;transition:background .15s}
+.hit:hover{background:var(--goldbg)}
+.col .hit:hover{background:var(--card)}
+.vb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:var(--mute);padding:4px}
+.vb b{color:var(--ink);font-weight:500}
+.vb.mv b{color:var(--red)}
+.center{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:5px 6px}
+.bar{display:flex;gap:12%;height:16px}
+.bar i{flex:1;background:var(--yang);border-radius:2px}
+.ln.mv .bar i{background:var(--red)}
+.ln span{font-family:"Noto Serif TC",serif;color:var(--gold);font-weight:700}
+.ln.mv span{color:var(--red)}
+.legend{text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0}
+.legend b{color:var(--red);font-weight:500}
+.mini{display:inline-flex;flex-direction:column;gap:3px;width:34px;flex:none}
+.mini i{display:flex;gap:5px;height:4px}
+.mini i::before,.mini i::after{content:"";flex:1;background:var(--yang)}
+.mini i.y::after{display:none}
+.mini i.mv::before,.mini i.mv::after{background:var(--red)}
+.mini.lg{width:56px;gap:5px}.mini.lg i{height:7px;gap:8px}
+.four{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:24px 0}
+.four .hit{background:var(--card);border:1px solid var(--line);padding:12px;display:flex;gap:12px;align-items:center;border-radius:12px}
+.four small{display:block;color:var(--mute);font-size:13px}
+.four strong{font-family:"Noto Serif TC",serif;font-size:20px}
+.four em{display:block;font-style:normal;font-size:12px;color:var(--gold)}
+@media(max-width:700px){.fig{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.center{grid-column:1/-1;order:-1}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="wrap" id="report" hidden></section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:16px}
+.card h3{margin:0 0 6px;font-size:20px;color:var(--gold)}
+.card.key{border:2px solid var(--red);background:var(--redbg)}
+.card.key h3{color:var(--red)}
+.orig{font-family:"Noto Serif TC",serif;color:var(--gold);font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--gold);margin-right:6px}
+.tag.r{color:var(--red)}
+.card p{margin:.3em 0}
+.mvl{display:grid;gap:10px;margin-top:8px}
+.mvl .hit{border:1px solid var(--line);background:var(--card);padding:10px 14px}
+.more{margin-top:8px;min-height:38px;padding:0 14px;font-size:15px}
+.ai .bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ai .st{font-size:14px;color:var(--mute)}
+.aiout{display:grid;gap:12px;margin-top:12px}
+.aiout:empty{display:none}
+.aic{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--bg)}
+.aic h4{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:18px;color:var(--gold)}
+.aic div{white-space:pre-wrap;line-height:1.85}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;align-items:center}
+</style>
+
+<style>
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(640px,94vw);max-height:86vh;padding:0;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+dialog[open]{animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgb(20 12 4/.45)}
+.dh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.dh h3{margin:0;flex:1;font-size:22px;color:var(--gold)}
+.dh button{min-height:40px;padding:0 14px}
+.db{padding:14px 20px 20px;overflow:auto;max-height:calc(86vh - 70px)}
+.db p{margin:.4em 0}
+.db .blk{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.pos{background:var(--goldbg);border-radius:10px;padding:8px 12px;font-size:15px}
+.tri{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:15px;margin:0}
+.tri dt{color:var(--mute)}.tri dd{margin:0}
+.hi{display:flex;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:10px 0}
+.hi div{flex:1}.hi small{color:var(--mute);display:block}
+.hi button{min-height:40px;padding:0 12px}
+.yl .hit{padding:8px 10px;border-bottom:1px dashed var(--line);border-radius:0}
+.yl .hit.mv{background:var(--redbg)}
+</style>
+<dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button id="dX">關閉</button></div><div class="db" id="dB"></div></dialog>
+
+<script>
+{
+const CATS=['運勢','愛情','家運','子女','周轉','買賣','疾病','找人','尋人','失物','旅行','考試','改行／轉業','求職求事','訴訟糾紛'];
+const SYM={'乾':'☰','兌':'☱','離':'☲','震':'☳','巽':'☴','坎':'☵','艮':'☶','坤':'☷'};
+const ORDER=['乾','兌','離','震','巽','坎','艮','坤'];
+const TRI={'乾':{k:[1,1,1],x:'天',s:'剛健',d:'西北',w:'金',f:'父',b:'頭'},'坤':{k:[0,0,0],x:'地',s:'柔順',d:'西南',w:'土',f:'母',b:'腹'},'震':{k:[1,0,0],x:'雷',s:'動',d:'東',w:'木',f:'長男',b:'足'},'巽':{k:[0,1,1],x:'風',s:'入',d:'東南',w:'木',f:'長女',b:'股'},'坎':{k:[0,1,0],x:'水',s:'陷',d:'北',w:'水',f:'中男',b:'耳'},'離':{k:[1,0,1],x:'火',s:'附麗',d:'南',w:'火',f:'中女',b:'目'},'艮':{k:[0,0,1],x:'山',s:'止',d:'東北',w:'土',f:'少男',b:'手'},'兌':{k:[1,1,0],x:'澤',s:'喜悅',d:'西',w:'金',f:'少女',b:'口'}};
+const SHENG={'木':'火','火':'土','土':'金','金':'水','水':'木'},KE={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=[],byKey={},cur=null,step=0,cat=CATS[0];
+let sel={bu:'艮',bl:'震',vu:'艮',vl:'兌'};
+const key=p=>p.join('');
+const full=h=>h.upper===h.lower?h.upper+'為'+TRI[h.upper].x:TRI[h.upper].x+TRI[h.lower].x+h.name;
+const gname=h=>h.name+(h.name.length===1?'卦':'');
+const huOf=h=>byKey[key([h.p[1],h.p[2],h.p[3],h.p[2],h.p[3],h.p[4]])];
+const zongOf=h=>byKey[key(h.p.slice().reverse())];
+const cuoOf=h=>byKey[key(h.p.map(x=>1-x))];
+const hexOf=(u,l)=>byKey[key([...TRI[l].k,...TRI[u].k])];
+const flip=(h,i)=>{const p=h.p.slice();p[i]=1-p[i];return byKey[key(p)]};
+const movesOf=(a,b)=>[0,1,2,3,4,5].filter(i=>a.p[i]!==b.p[i]);
+const mini=(h,mv=[],lg)=>'<span class="mini'+(lg?' lg':'')+'" aria-hidden="true">'+[5,4,3,2,1,0].map(i=>'<i class="'+(h.p[i]?'y':'')+(mv.includes(i)?' mv':'')+'"></i>').join('')+'</span>';
+const store={get(){try{return JSON.parse(localStorage.getItem('yijing-history-v2')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('yijing-history-v2',JSON.stringify(v.slice(0,100)))}catch(e){}}};
+
+/* 爻位分析 */
+function posText(h,i){
+  if(i>5)return '「'+h.yao[i][0]+'」是'+(h.n===1?'乾':'坤')+'卦六爻全變時才看的爻辭。';
+  const yang=h.p[i]===1,lab=h.yao[i][0];
+  const t=[lab+'：'+(yang?'陽':'陰')+'爻居'+(i%2===0?'陽':'陰')+'位，'+((yang===(i%2===0))?'當位':'不當位')];
+  if(i===1)t.push('居下卦之中');if(i===4)t.push('居上卦之中，是一卦的主位');
+  const j=i<3?i+3:i-3;t.push(h.p[i]!==h.p[j]?'與'+h.yao[j][0]+'陰陽正應':'與'+h.yao[j][0]+'同性，沒有相應');
+  if(!yang){if(i>0&&h.p[i-1]===1)t.push('乘'+h.yao[i-1][0]+'之剛');if(i<5&&h.p[i+1]===1)t.push('承'+h.yao[i+1][0]+'之剛')}
+  return t.join('；')+'。';
+}
+
+/* 朱熹取辭 */
+function rule(ben,bian,mv){
+  const n=mv.length,st=[0,1,2,3,4,5].filter(i=>!mv.includes(i));
+  if(n===0)return{t:'沒有變爻',d:'六爻都不變，以本卦卦辭來判斷。',p:[{g:'ben',y:-1}]};
+  if(n===1)return{t:'一爻變',d:'以本卦'+ben.yao[mv[0]][0]+'的爻辭來判斷。',p:[{g:'ben',y:mv[0]}]};
+  if(n===2){const hi=Math.max(...mv);return{t:'兩爻變',d:'參看本卦這兩爻的爻辭，以上面的'+ben.yao[hi][0]+'為主。',p:[{g:'ben',y:hi},{g:'ben',y:Math.min(...mv),sec:1}]}}
+  if(n===3)return{t:'三爻變',d:'參看本卦與變卦的卦辭，以本卦為主、變卦為輔。',p:[{g:'ben',y:-1},{g:'bian',y:-1,sec:1}]};
+  if(n===4){const lo=Math.min(...st);return{t:'四爻變',d:'參看變卦兩個不變的爻，以下面的'+bian.yao[lo][0]+'為主。',p:[{g:'bian',y:lo},{g:'bian',y:Math.max(...st),sec:1}]}}
+  if(n===5)return{t:'五爻變',d:'以變卦唯一不變的'+bian.yao[st[0]][0]+'爻辭來判斷。',p:[{g:'bian',y:st[0]}]};
+  if(ben.yao.length===7)return{t:'六爻全變',d:'乾、坤兩卦六爻全變時，看「'+ben.yao[6][0]+'」的爻辭。',p:[{g:'ben',y:6}]};
+  return{t:'六爻全變',d:'以變卦的卦辭來判斷。',p:[{g:'bian',y:-1}]};
+}
+
+/* ---------- 步驟 ---------- */
+$('cats').innerHTML=CATS.map(c=>'<button aria-pressed="'+(c===cat)+'">'+c+'</button>').join('');
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+document.querySelectorAll('.chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=ORDER.map(t=>'<button class="chip" data-t="'+t+'" aria-pressed="'+(sel[k]===t)+'"><b>'+SYM[t]+'</b>'+t+'・'+TRI[t].x+'</button>').join('');
+  c.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel[k]=b.dataset.t;[...c.children].forEach(x=>x.setAttribute('aria-pressed',x===b));previews()}});
+function syncChips(){document.querySelectorAll('.chips').forEach(c=>[...c.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===sel[c.dataset.k])));[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===cat))}
+function previews(){
+  if(!D.length)return;
+  const ben=hexOf(sel.bu,sel.bl),bian=hexOf(sel.vu,sel.vl),mv=movesOf(ben,bian);
+  $('p1').innerHTML='<small>本卦</small>'+mini(ben,[],1)+'<strong>'+esc(gname(ben))+'</strong><small>'+esc(full(ben))+'・第 '+ben.n+' 卦</small><small>'+esc(ben.title)+'</small>';
+  $('p2').innerHTML='<small>變卦</small>'+mini(bian,[],1)+'<strong>'+esc(gname(bian))+'</strong><small>'+esc(full(bian))+'・第 '+bian.n+' 卦</small><div class="note">'+(mv.length?'變爻：'+esc(mv.map(i=>ben.yao[i][0]).join('、')):'與本卦相同，沒有變爻')+'</div><div style="margin-top:8px"><small>本卦對照</small>'+mini(ben,mv,1)+'</div>';
+}
+function confirmView(){
+  const ben=hexOf(sel.bu,sel.bl),bian=hexOf(sel.vu,sel.vl),mv=movesOf(ben,bian),r=rule(ben,bian,mv);
+  const c=(t,h,m)=>'<div>'+mini(h,m||[],1)+'<small>'+t+'</small><strong>'+esc(gname(h))+'</strong><small>'+esc(full(h))+'</small></div>';
+  $('confirm').innerHTML='<div class="qbox"><b>問題：</b>'+esc($('q').value.trim()||'（未填，將以整體運勢解讀）')+'<br><b>類別：</b>'+esc(cat)+'</div><div class="sum">'+c('本卦・現況',ben,mv)+c('互卦・過程',huOf(ben))+c('綜卦・換位',zongOf(ben))+c('錯卦・反面',cuoOf(ben))+c('變卦・結果',bian)+'</div><p class="qbox" style="margin-top:14px"><b>'+esc(r.t)+(mv.length?'：'+esc(mv.map(i=>ben.yao[i][0]).join('、')):'')+'</b>　'+esc(r.d)+'</p>';
+}
+function go(n){
+  step=n;document.querySelectorAll('.panel').forEach(p=>p.hidden=+p.dataset.step!==n);
+  [...$('steps').children].forEach((li,i)=>{li.className=i===n?'on':i<n?'done':''});
+  if(n===3)confirmView();
+  $('steps').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('steps').onclick=e=>{const li=e.target.closest('li');if(li)go([...$('steps').children].indexOf(li))};
+
+/* ---------- 報告 ---------- */
+function render(c,saved){
+  const ben=D[c.g[0]],bian=D[c.g[1]],hx=huOf(ben),zg=zongOf(ben),cu=cuoOf(ben),mv=movesOf(ben,bian),r=rule(ben,bian,mv);
+  cur={...c,mv,r};
+  const side=idx=>idx.map(i=>{const v=flip(ben,i);return '<div class="vb hit'+(mv.includes(i)?' mv':'')+'" tabindex="0" data-hex="'+(v.n-1)+'"><span>'+esc(ben.yao[i][0])+'變</span>'+mini(v,[i])+'<b>'+esc(gname(v))+'</b></div>'}).join('');
+  const ylist=[5,4,3,2,1,0].map(i=>'<div class="ln hit'+(mv.includes(i)?' mv':'')+'" tabindex="0" data-yao="ben:'+i+'"><div class="bar">'+(ben.p[i]?'<i></i>':'<i></i><i></i>')+'</div><span>'+esc(ben.yao[i][0])+'</span></div>').join('');
+  const card4=(t,h,m,role)=>'<div class="hit" tabindex="0" data-hex="'+(h.n-1)+'" data-role="'+role+'">'+mini(h,m||[],1)+'<span><small>'+t+'</small><strong>'+esc(gname(h))+'</strong><em>點我看詳解</em></span></div>';
+  const keyText=r.p.map(x=>{const h=x.g==='ben'?ben:bian;const tag=x.sec?'參看':'主要';
+    if(x.y<0)return '<div class="hit" tabindex="0" data-hex="'+(h.n-1)+'"><p><span class="tag r">'+tag+'</span>'+(x.g==='ben'?'本卦':'變卦')+esc(gname(h))+'卦辭</p><p class="orig">'+esc(h.gua)+'</p><p>'+esc(h.bh)+'</p></div>';
+    const y=h.yao[x.y];return '<div class="hit" tabindex="0" data-yao="'+x.g+':'+x.y+'"><p><span class="tag r">'+tag+'</span>'+(x.g==='ben'?'本卦':'變卦')+esc(gname(h))+'</p><p class="orig">'+esc(y[0]+'：'+y[1])+'</p><p>'+esc(y[3])+'</p></div>'}).join('');
+  $('report').innerHTML='<div class="ribbon"><span>'+esc(gname(ben))+'　'+esc(ben.lower+'下'+ben.upper+'上')+'</span></div><p class="sub serif">'+esc(full(ben))+'・'+esc(ben.title)+'</p><p class="qline">問題：'+esc(c.q||'（未填）')+'　｜　類別：'+esc(c.cat)+'</p>'+
+  '<div class="fig"><div class="col"><h4>各爻變卦</h4>'+side([5,3,1])+'</div><div class="center"><h4>本卦六爻</h4>'+ylist+'</div><div class="col"><h4>各爻變卦</h4>'+side([4,2,0])+'</div></div>'+
+  '<p class="legend">點任何一爻或一個卦，會跳出詳細解說。<b>紅色</b>是這次的變爻。</p>'+
+  '<div class="four">'+card4('本卦・現況',ben,mv,'本卦')+card4('互卦・過程與內在',hx,[],'互卦')+card4('綜卦・換位思考',zg,[],'綜卦')+card4('錯卦・反面與潛在',cu,[],'錯卦')+card4('變卦・結果與走向',bian,[],'變卦')+'</div>'+
+  '<div class="card key"><h3>取辭重點：'+esc(r.t)+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'')+'</h3><p>依朱熹《易學啟蒙》：'+esc(r.d)+'</p><div class="mvl">'+keyText+'</div></div>'+
+  (mv.length?'<div class="card"><h3>變爻爻辭</h3><div class="mvl">'+mv.slice().reverse().map(i=>'<div class="hit" tabindex="0" data-yao="ben:'+i+'"><p class="orig">'+esc(ben.yao[i][0]+'：'+ben.yao[i][1])+'</p><p><span class="tag">白話</span>'+esc(ben.yao[i][3])+'</p><p><span class="tag r">卦理提示</span>'+esc(ben.yao[i][4])+'</p></div>').join('')+'</div><button class="more" data-all="1">看本卦完整六爻</button></div>':'<div class="card"><h3>本卦卦意</h3><p>'+esc(ben.yi)+'</p><button class="more" data-all="1">看本卦完整六爻</button></div>')+
+  '<div class="card ai"><h3>Claude 批論</h3><p class="note" style="margin-top:0">依問事類別寫出四段：卦意判斷、變爻解說、總結批論、卦理提示。</p><div class="bar2"><button class="main" id="aiBtn">請 Claude 批論</button><span class="st" id="aiSt"></span></div><div class="aiout" id="aiOut"></div><p class="note">易經解讀僅供參考與自我省思，吉凶可以因應而轉化。疾病請以醫師診斷為準，訴訟與金錢周轉請諮詢專業人士。</p></div>'+
+  '<div class="tools"><button id="copyBtn">複製整份報告</button><button id="againBtn">重新起卦</button><span class="st" id="copySt"></span></div>';
+  $('report').hidden=false;
+  if(saved&&c.ai){showAI(c.ai);$('aiBtn').textContent='重新批論'}
+  aiReady();$('aiBtn').onclick=runAI;$('copyBtn').onclick=copyAll;$('againBtn').onclick=()=>{$('report').hidden=true;go(0)};
+}
+
+/* ---------- 小視窗 ---------- */
+function openDlg(t,html){$('dT').textContent=t;$('dB').innerHTML=html;$('dB').scrollTop=0;$('dlg').showModal()}
+$('dX').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+function triInfo(h){
+  const u=TRI[h.upper],l=TRI[h.lower];let rel;
+  if(u.w===l.w)rel='上下卦五行相同（比和），內外一致';
+  else if(SHENG[l.w]===u.w)rel='下卦'+l.w+'生上卦'+u.w+'，由內往外推動';
+  else if(SHENG[u.w]===l.w)rel='上卦'+u.w+'生下卦'+l.w+'，外在助力回到自身';
+  else if(KE[l.w]===u.w)rel='下卦'+l.w+'剋上卦'+u.w+'，要用力才能突破外在';
+  else rel='上卦'+u.w+'剋下卦'+l.w+'，外在環境壓制自身';
+  return '<dl class="tri"><dt>上卦</dt><dd>'+SYM[h.upper]+' '+h.upper+'（'+u.x+'，'+u.s+'）'+u.d+'・'+u.w+'・'+u.f+'・'+u.b+'</dd><dt>下卦</dt><dd>'+SYM[h.lower]+' '+h.lower+'（'+l.x+'，'+l.s+'）'+l.d+'・'+l.w+'・'+l.f+'・'+l.b+'</dd><dt>五行</dt><dd>'+rel+'</dd></dl>';
+}
+function hexDlg(h,role){
+  const mvs=cur&&role==='本卦'?cur.mv:[];
+  openDlg((role?role+'：':'')+gname(h)+'（'+full(h)+'）','<p>'+mini(h,mvs,1)+'</p><p>'+esc(h.yi)+'</p><div class="blk"><span class="tag">卦辭</span><p class="orig">'+esc(h.gua)+'</p><p><span class="tag">白話</span>'+esc(h.bh)+'</p></div><div class="blk"><p>'+esc(h.tuan)+'</p><p>'+esc(h.daxiang)+'</p></div><div class="blk"><span class="tag">卦象參考</span>'+triInfo(h)+'</div><div class="blk"><span class="tag">六爻</span><div class="yl">'+h.yao.map((_,i)=>i).filter(i=>i<6).reverse().map(i=>'<div class="hit'+(mvs.includes(i)?' mv':'')+'" tabindex="0" data-yao="hex'+(h.n-1)+':'+i+'"><span class="orig">'+esc(h.yao[i][0]+'：'+h.yao[i][1])+'</span></div>').join('')+'</div></div>');
+}
+function yaoDlg(h,i,label){
+  const y=h.yao[i],m=cur&&h===D[cur.g[0]]&&cur.mv.includes(i);
+  openDlg((label||gname(h))+'・'+y[0]+(m?'（變爻）':''),'<p class="orig" style="font-size:20px">'+esc(y[0]+'：'+y[1])+'</p><p>'+esc(y[2])+'</p><div class="blk"><span class="tag">白話</span>'+esc(y[3])+'</div><div class="blk"><span class="tag r">卦理提示</span>'+esc(y[4])+'</div><div class="blk"><span class="tag">爻位分析</span><p class="pos">'+esc(posText(h,i))+'</p></div>'+(i<6?'<div class="blk"><span class="tag">這一爻變動後</span><p>變成「'+esc(gname(flip(h,i)))+'」（'+esc(full(flip(h,i)))+'）</p></div>':''));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-hex],[data-yao],[data-all]');if(!t||!D.length)return;
+  if(t.dataset.all){const ben=D[cur.g[0]];openDlg('本卦六爻：'+gname(ben),'<div class="yl">'+ben.yao.map((_,i)=>i).filter(i=>i<6||cur.mv.length===6).reverse().map(i=>'<div class="hit'+(cur.mv.includes(i)?' mv':'')+'" tabindex="0" data-yao="ben:'+i+'"><p class="orig">'+esc(ben.yao[i][0]+'：'+ben.yao[i][1])+'</p><p>'+esc(ben.yao[i][3])+'</p></div>').join('')+'</div>');return}
+  if(t.dataset.hex){hexDlg(D[+t.dataset.hex],t.dataset.role);return}
+  const [g,i]=t.dataset.yao.split(':');
+  if(g==='ben')yaoDlg(D[cur.g[0]],+i,'本卦'+gname(D[cur.g[0]]));
+  else if(g==='bian')yaoDlg(D[cur.g[1]],+i,'變卦'+gname(D[cur.g[1]]));
+  else yaoDlg(D[+g.slice(3)],+i);
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hit')){e.preventDefault();e.target.click()}});
+
+/* ---------- Claude ---------- */
+function promptText(){
+  const c=cur,ben=D[c.g[0]],bian=D[c.g[1]],hx=huOf(ben),zg=zongOf(ben),cu=cuoOf(ben),r=c.r;
+  const line=(h,i)=>h.yao[i][0]+'：'+h.yao[i][1]+'（'+h.yao[i][2]+'；白話：'+h.yao[i][3]+'；爻位：'+posText(h,i)+'）';
+  const main=r.p.map(x=>{const h=x.g==='ben'?ben:bian,tag=x.sec?'參看':'主要';return tag+'｜'+(x.g==='ben'?'本卦':'變卦')+gname(h)+(x.y<0?'卦辭：'+h.gua+'（白話：'+h.bh+'）':line(h,x.y))}).join('\n');
+  const g=(t,h,extra)=>'【'+t+'】'+gname(h)+'（'+full(h)+(extra||'')+'）卦辭：'+h.gua+'；'+h.daxiang+'；卦義：'+h.yi+'\n';
+  const pk=r.p.find(x=>x.y>=0&&x.y<6&&!x.sec);
+  const timing=pk?'主要取辭在'+(pk.g==='ben'?'本卦':'變卦')+'第 '+(pk.y+1)+' 爻，從這一爻走到上爻還有 '+(6-pk.y)+' 步（傅佩榮的推算法：以變爻到卦終的步數，配合問題的性質選用天、週、月或年為單位）。':'這次以卦辭為主，時機請從卦象整體判斷。';
+  return '你是一位精通《周易》的解卦老師，用台灣常用的繁體中文，語氣溫和務實。解卦原則：吉凶不是定數，重點在於如何因應與修正自己（善易者不卜的精神），所以每個判斷都要給出可行的方向。\n\n'+
+  '【個案問題】'+(c.q||'未提供具體問題，請以整體運勢解讀')+'\n【問事類別】'+c.cat+'\n'+
+  g('本卦・現況',ben)+g('互卦・過程與內在',hx,'，取本卦二三四爻為下卦、三四五爻為上卦')+g('綜卦・換位思考（對方或另一個角度）',zg,'，本卦上下顛倒')+g('錯卦・反面與潛在面',cu,'，本卦六爻陰陽全反')+g('變卦・結果',bian)+
+  '【變爻】'+(c.mv.length?'\n'+c.mv.map(i=>line(ben,i)).join('\n'):'無變爻')+'\n'+
+  '【朱熹取辭】'+r.t+'：'+r.d+'\n'+main+'\n【時機推算】'+timing+'\n\n'+
+  '請只輸出純文字，不要用 Markdown 符號（不要 # 或 **），依下面四段，每段標題單獨一行、格式完全照寫：\n'+
+  '【卦意判斷】\n從本卦、互卦、綜卦、錯卦、變卦的卦辭與卦象，對照「'+c.cat+'」這一類，寫 3 到 5 點判斷，每點一行，以「・」開頭，要扣緊個案問題。\n'+
+  '【變爻解說】\n'+(c.mv.length?'每一個變爻寫一小段：先寫爻位與爻辭原文，再說明這一爻放在個案的問題上代表什麼，可以引用爻位分析（當位、相應、乘剛）。標出主要取辭的那一爻。':'這次沒有變爻，說明以本卦卦辭為準，並解釋卦辭對這個問題的意思。')+'\n'+
+  '【總結批論】\n吉凶傾向：（大吉、吉、小吉、平、小凶、凶之一，再用一句話說明）\n現況：\n過程：\n結果：\n時機：（依上面的時機推算，說明大約多久、什麼時候適合行動或等待）\n'+
+  '【卦理提示】\n針對個案問事的方向，寫 3 點具體可行的提醒或做法，每點一行，以「・」開頭。\n\n'+
+  '要求：以主要取辭為判斷重點；引用原文時要用上面提供的文字，不要自己改字；不要做絕對的保證或恐嚇；如果類別是疾病，要提醒以醫師診斷為準；如果是訴訟或周轉，要提醒諮詢專業人士。全文約 700 到 1000 字。';
+}
+function showAI(text){
+  const parts=[];const re=/【(卦意判斷|變爻解說|總結批論|卦理提示)[^】]*】/g;let m,last=null;
+  while((m=re.exec(text))){if(last)parts.push([last[1],text.slice(last.end,m.index)]);last={1:m[1],end:re.lastIndex}}
+  if(last)parts.push([last[1],text.slice(last.end)]);
+  const out=$('aiOut');out.innerHTML='';
+  (parts.length?parts:[['批論',text]]).forEach(([t,b])=>{const d=document.createElement('div');d.className='aic';const h=document.createElement('h4');h.textContent=t==='卦意判斷'?'卦意判斷：'+cur.cat:t;const p=document.createElement('div');p.textContent=b.trim();d.append(h,p);out.append(d)});
+}
+let sampleFn=null,busy=false;
+async function aiReady(){
+  if(!$('aiSt'))return;
+  if(sampleFn===null){$('aiSt').textContent='正在連線 Claude…';try{sampleFn=await claude.use('sample')}catch(e){sampleFn=false}}
+  if(!$('aiSt'))return;
+  if(!sampleFn){$('aiBtn').hidden=true;$('aiSt').textContent='目前這個視窗無法連線 Claude，上面的原文與白話解卦仍可使用。'}
+  else $('aiSt').textContent=$('aiOut').children.length?'':'按下按鈕，Claude 會依問題與卦象寫出批論。';
+}
+async function runAI(){
+  if(!sampleFn||busy)return;busy=true;
+  const st=$('aiSt'),btn=$('aiBtn');st.textContent='Claude 正在批論…';btn.textContent='批論中…';
+  try{
+    const res=await sampleFn(promptText(),{modelTier:'default',cache:false,onText:({text})=>showAI(text)});
+    showAI(res.text);cur.ai=res.text;st.textContent=res.truncated?'內容過長被截斷，可再按一次重新批論。':'';saveHist();
+  }catch(e){
+    st.textContent=e&&e.code==='not_granted'?'沒有取得使用 Claude 的同意，批論無法產生。':e&&e.code==='rate_limited'?'使用太頻繁，請稍候再試。':'批論失敗，請再試一次。';
+    if(e&&e.text)showAI(e.text);
+  }
+  btn.textContent='重新批論';busy=false;
+}
+
+/* ---------- 複製、紀錄 ---------- */
+function reportText(){
+  const c=cur,ben=D[c.g[0]],bian=D[c.g[1]],hx=huOf(ben),zg=zongOf(ben),cu=cuoOf(ben),r=c.r;
+  const yt=(h,i)=>'  '+h.yao[i][0]+'：'+h.yao[i][1]+'\n  '+h.yao[i][2]+'\n  白話：'+h.yao[i][3]+'\n  卦理提示：'+h.yao[i][4]+'\n  爻位：'+posText(h,i);
+  const gt=(t,h)=>['【'+t+' '+gname(h)+'（'+full(h)+'）】',h.yi,h.gua,'白話：'+h.bh,h.daxiang,''];
+  return ['白話易經解卦','問題：'+(c.q||'（未填）'),'類別：'+c.cat,'本卦：'+gname(ben)+'　互卦：'+gname(hx)+'　綜卦：'+gname(zg)+'　錯卦：'+gname(cu)+'　變卦：'+gname(bian),'變爻：'+(c.mv.length?c.mv.map(i=>ben.yao[i][0]).join('、'):'無'),'取辭規則：'+r.t+'，'+r.d,'',
+  '【本卦 '+gname(ben)+'（'+full(ben)+'）】',ben.yi,ben.gua,'白話：'+ben.bh,ben.tuan,ben.daxiang,'','【變爻】',...(c.mv.length?c.mv.map(i=>yt(ben,i)):['  無']),'',
+  ...gt('互卦',hx),...gt('綜卦',zg),...gt('錯卦',cu),...gt('變卦',bian),...r.p.filter(x=>x.g==='bian'&&x.y>=0).map(x=>yt(bian,x.y)),'',c.ai||''].join('\n');
+}
+async function copyAll(){try{await navigator.clipboard.writeText(reportText());$('copySt').textContent='已複製，可以貼到 Word 或 LINE。'}catch(e){$('copySt').textContent='這個視窗不允許複製，請改用滑鼠選取文字。'}}
+function saveHist(){const list=store.get().filter(x=>x.id!==cur.id);list.unshift({id:cur.id,t:cur.t,q:cur.q,cat:cur.cat,g:cur.g,ai:cur.ai||''});store.set(list)}
+function showHist(){
+  const list=store.get();
+  openDlg('解卦紀錄',list.length?list.map((x,k)=>'<div class="hi"><div>'+esc(x.q||'（未填問題）')+'<small>'+esc(x.t)+'・'+esc(x.cat)+'・'+esc(gname(D[x.g[0]]))+' → '+esc(gname(D[x.g[1]]))+'</small></div><button data-o="'+k+'">開啟</button><button data-d="'+k+'">刪除</button></div>').join(''):'<p>還沒有解卦紀錄。</p>');
+}
+$('dB').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-o],button[data-d]');if(!b)return;const list=store.get();
+  if(b.dataset.o){const x=list[+b.dataset.o];$('q').value=x.q;cat=x.cat;const a=D[x.g[0]],v=D[x.g[1]];sel={bu:a.upper,bl:a.lower,vu:v.upper,vl:v.lower};syncChips();previews();$('dlg').close();render(x,1);$('report').scrollIntoView({behavior:'smooth'})}
+  if(b.dataset.d){list.splice(+b.dataset.d,1);store.set(list);showHist()}
+});
+$('histBtn').onclick=()=>{if(D.length)showHist()};
+$('goBtn').onclick=()=>{
+  if(!D.length)return;
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const c={id:Date.now().toString(36),t:d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()),q:$('q').value.trim(),cat,g:[hexOf(sel.bu,sel.bl).n-1,hexOf(sel.vu,sel.vl).n-1]};
+  render(c);saveHist();$('report').scrollIntoView({behavior:'smooth'});
+};
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.forEach(h=>byKey[key(h.p)]=h);previews()}).catch(()=>{$('e0').textContent='卦象資料載入失敗，請重新整理頁面。'});
+go(0);window.scrollTo(0,0);
+(async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&!dk.fs){const s=await dk.install.state();if(s==='available'||s==='installed'){const b=$('installBtn');b.hidden=false;b.textContent=s==='installed'?'開啟桌面程式':'安裝成桌面程式';b.onclick=()=>s==='installed'?dk.install.open?.():dk.install.request()}}}catch(e){}})();
+}
+</script>
+</body>
+</html>
