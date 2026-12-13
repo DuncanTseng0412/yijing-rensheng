@@ -38,7 +38,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 </style>
 <header><div class="wrap">
 <h1>白話易經解卦</h1>
-<p>本卦・互卦・綜卦・錯卦・變卦　<span style="border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px">版本 v1.9</span></p>
+<p>本卦・互卦・綜卦・錯卦・變卦　<span style="border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px">版本 v2.0</span></p>
 <span class="sp"></span>
 <button id="installBtn" hidden>安裝成桌面程式</button>
 <button id="histBtn">解卦紀錄</button>
@@ -74,6 +74,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 .sum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
 .sum small{display:block;color:var(--mute);font-size:13px}
 .sum strong{font-family:"Noto Serif TC",serif;font-size:20px}
+.opt{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.opt label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}.opt input,.opt select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .qbox{background:var(--bg);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 @media(max-width:700px){.pick{grid-template-columns:1fr}.prev{position:static;order:-1}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}}
 </style>
@@ -104,6 +105,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 <section class="panel" data-step="3" hidden>
 <h2>確認起卦結果</h2><p class="lead">互卦、綜卦、錯卦已依本卦自動算好。沒問題就開始解卦。</p>
 <div id="confirm"></div>
+<div class="opt"><label>起卦日期<input type="date" id="qDate"></label><label>月建<select id="qMonth"><option value="">自動（依節氣）</option></select></label><label>問事者性別<select id="qSex"><option value="">不指定</option><option>男</option><option>女</option></select></label></div><p class="note" style="margin:6px 0 0">日期用來排六爻的日辰、月建與旬空；問感情、婚姻時，性別決定用神（男看妻財、女看官鬼）。</p>
 <p class="note" style="margin:14px 0 0">按下「開始解卦」即表示你已閱讀並了解頁面最下方的<a href="#disclaimer">免責聲明</a>：解卦內容僅供參考，不構成專業意見。</p>
 <div class="nav"><button data-go="2">上一步</button><button class="main" id="goBtn">開始解卦</button></div>
 </section>
@@ -158,6 +160,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--gold);margin-right:6px}
 .tag.r{color:var(--red)}
 .card p{margin:.3em 0}
+.nj{width:100%;border-collapse:collapse;font-size:15px;min-width:520px}.nj th,.nj td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.nj th{color:var(--mute);font-weight:500;font-size:13px}.nj tr.mv td{background:var(--redbg)}.njm{margin:0 0 8px;font-weight:500}.yong p{margin:.5em 0}.scroll{overflow-x:auto}
 .ty{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.ty>i{align-self:center;font-style:normal;color:var(--mute);font-size:20px}.tyb{flex:1;min-width:150px;border:1px solid var(--rc);border-top:6px solid var(--rc);background:var(--rb);border-radius:10px;padding:8px 12px}.tyb p{margin:.3em 0}.tyb small{color:var(--mute)}.tyb .rpill{font-size:13px}.tyt{margin:10px 0 0}
 .story .st{border-left:5px solid var(--rc);padding:6px 14px;margin:10px 0;background:var(--rb);border-radius:0 10px 10px 0}.story .st p{margin:.2em 0}.story .st small{color:var(--mute)}.story .st.side{opacity:.92}.story .st:nth-of-type(5){margin-top:18px}
 .mvl{display:grid;gap:10px;margin-top:8px}
@@ -217,6 +220,93 @@ dialog::backdrop{background:rgb(20 12 4/.45)}
 
 <script>
 {
+/* 六爻納甲：八宮、世應、納甲、六親、六獸、日月、旬空 */
+const NJ_TRI={'乾':[1,1,1],'坤':[0,0,0],'震':[1,0,0],'巽':[0,1,1],'坎':[0,1,0],'離':[1,0,1],'艮':[0,0,1],'兌':[1,1,0]};
+const NJ_W={'乾':'金','兌':'金','離':'火','震':'木','巽':'木','坎':'水','艮':'土','坤':'土'};
+const NJ_IN={'乾':['子','寅','辰'],'坎':['寅','辰','午'],'艮':['辰','午','申'],'震':['子','寅','辰'],'巽':['丑','亥','酉'],'離':['卯','丑','亥'],'坤':['未','巳','卯'],'兌':['巳','卯','丑']};
+const NJ_OUT={'乾':['午','申','戌'],'坎':['申','戌','子'],'艮':['戌','子','寅'],'震':['午','申','戌'],'巽':['未','巳','卯'],'離':['酉','未','巳'],'坤':['丑','亥','酉'],'兌':['亥','酉','未']};
+const NJ_STEM_IN={'乾':'甲','坎':'戊','艮':'丙','震':'庚','巽':'辛','離':'己','坤':'乙','兌':'丁'};
+const NJ_STEM_OUT={'乾':'壬','坎':'戊','艮':'丙','震':'庚','巽':'辛','離':'己','坤':'癸','兌':'丁'};
+const BR=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const ST=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const BW={'子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水'};
+const W_SHENG={'木':'火','火':'土','土':'金','金':'水','水':'木'},W_KE={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+const triKey=p=>Object.keys(NJ_TRI).find(k=>NJ_TRI[k].join('')===p.join(''));
+/* 八宮：回傳 {palace, shi(0-5), ying, gen} */
+const PALACE={};
+(function(){
+  const names=['本宮','一世','二世','三世','四世','五世','遊魂','歸魂'],shi=[5,0,1,2,3,4,3,2];
+  for(const t of Object.keys(NJ_TRI)){
+    let p=[...NJ_TRI[t],...NJ_TRI[t]];const seq=[p.slice()];
+    for(let i=0;i<5;i++){p=p.slice();p[i]=1-p[i];seq.push(p)}
+    let yh=seq[5].slice();yh[3]=1-yh[3];seq.push(yh);
+    let gh=yh.slice();for(let i=0;i<3;i++)gh[i]=NJ_TRI[t][i];seq.push(gh);
+    seq.forEach((q,k)=>{PALACE[q.join('')]={palace:t,shi:shi[k],ying:(shi[k]+3)%6,gen:names[k]}});
+  }
+})();
+function liuqin(palaceW,w){if(w===palaceW)return'兄弟';if(W_SHENG[palaceW]===w)return'子孫';if(W_KE[palaceW]===w)return'妻財';if(W_KE[w]===palaceW)return'官鬼';return'父母'}
+function najia(p){
+  const lo=triKey(p.slice(0,3)),up=triKey(p.slice(3));
+  const br=[...NJ_IN[lo],...NJ_OUT[up]],stem=[NJ_STEM_IN[lo],NJ_STEM_IN[lo],NJ_STEM_IN[lo],NJ_STEM_OUT[up],NJ_STEM_OUT[up],NJ_STEM_OUT[up]];
+  return br.map((b,i)=>({stem:stem[i],br:b,w:BW[b]}));
+}
+/* 日干支：1949-10-01 為甲子日 */
+function dayGZ(d){
+  const t=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),base=Date.UTC(1949,9,1);
+  const n=((Math.round((t-base)/864e5))%60+60)%60;return{idx:n,stem:ST[n%10],br:BR[n%12]};
+}
+/* 月建（以「節」分月，日期為近似值，交節前後一天請自行確認） */
+const JIE=[[1,6,'丑'],[2,4,'寅'],[3,6,'卯'],[4,5,'辰'],[5,6,'巳'],[6,6,'午'],[7,7,'未'],[8,8,'申'],[9,8,'酉'],[10,8,'戌'],[11,7,'亥'],[12,7,'子']];
+function monthBr(d){const m=d.getMonth()+1,day=d.getDate();let b='子';for(const [mm,dd,bb] of JIE){if(m>mm||(m===mm&&day>=dd))b=bb}return b}
+function nearJie(d){const m=d.getMonth()+1,day=d.getDate();return JIE.some(([mm,dd])=>mm===m&&Math.abs(dd-day)<=1)}
+function xunKong(idx){const s=idx-idx%10;return[BR[(s+10)%12],BR[(s+11)%12]]}
+const SHOU=['青龍','朱雀','勾陳','螣蛇','白虎','玄武'];
+function liushou(stem){const start={'甲':0,'乙':0,'丙':1,'丁':1,'戊':2,'己':3,'庚':4,'辛':4,'壬':5,'癸':5}[stem];return[0,1,2,3,4,5].map(i=>SHOU[(start+i)%6])}
+const CHONG=b=>BR[(BR.indexOf(b)+6)%12];
+/* 旺衰：以月建、日辰對該爻五行 */
+function season(w,mb){const m=BW[mb];if(m===w)return'旺';if(W_SHENG[m]===w)return'相';if(W_SHENG[w]===m)return'休';if(W_KE[w]===m)return'囚';return'死'}
+/* 用神對照 */
+const YONG={'運勢':['世'],'家運':['世'],'愛情':['妻財','官鬼'],'婚姻':['妻財','官鬼'],'子女':['子孫'],'事業':['官鬼'],'求職求事':['官鬼'],'改行／轉業':['官鬼'],'開業創業':['妻財'],'合作合夥':['應'],'財運投資':['妻財'],'買賣':['妻財'],'周轉':['妻財'],'疾病健康':['世'],'考試':['父母'],'旅行':['世'],'搬家置產':['父母'],'等人':['應'],'尋人':['應'],'失物':['妻財'],'訴訟糾紛':['官鬼']};
+function analyze(ben,bian,mv,cat,gender,date,mbOverride){
+  const key=ben.p.join(''),pal=PALACE[key],pw=NJ_W[pal.palace];
+  const nj=najia(ben.p),bnj=najia(bian.p),dg=dayGZ(date),mb=mbOverride||monthBr(date),kong=xunKong(dg.idx),shou=liushou(dg.stem);
+  const lines=nj.map((x,i)=>{
+    const qin=liuqin(pw,x.w),moving=mv.includes(i);
+    let hua=null;
+    if(moving){const y=bnj[i],yq=liuqin(pw,y.w);let rel='';
+      if(W_SHENG[y.w]===x.w)rel='回頭生';else if(W_KE[y.w]===x.w)rel='回頭剋';else if(y.w===x.w)rel=BR.indexOf(y.br)>BR.indexOf(x.br)?'化進':'化退';else if(W_SHENG[x.w]===y.w)rel='化洩';else rel='化出所剋';
+      hua={qin:yq,stem:y.stem,br:y.br,w:y.w,rel}}
+    const flags=[];
+    if(kong.includes(x.br))flags.push('旬空');
+    if(CHONG(x.br)===mb)flags.push('月破');
+    if(CHONG(x.br)===dg.br)flags.push(moving?'日沖（沖散）':'日沖（暗動）');
+    if(x.br===dg.br)flags.push('值日');
+    return{i,yang:ben.p[i]===1,qin,stem:x.stem,br:x.br,w:x.w,shou:shou[i],shi:i===pal.shi,ying:i===pal.ying,moving,hua,season:season(x.w,mb),flags};
+  });
+  /* 用神 */
+  let want=YONG[cat]||['世'];
+  if((cat==='愛情'||cat==='婚姻')&&gender)want=[gender==='男'?'妻財':'官鬼'];
+  const picks=want.map(q=>{
+    if(q==='世')return{q:'世爻',line:lines[pal.shi]};
+    if(q==='應')return{q:'應爻',line:lines[pal.ying]};
+    const c=lines.filter(l=>l.qin===q);
+    if(!c.length){const pure=najia([...NJ_TRI[pal.palace],...NJ_TRI[pal.palace]]);const k=pure.findIndex(x=>liuqin(pw,x.w)===q);
+      return{q,line:null,fu:k>=0?{i:k,stem:pure[k].stem,br:pure[k].br,w:pure[k].w,under:lines[k]}:null}}
+    const best=c.find(l=>l.moving)||c.find(l=>l.shi||l.ying)||c[0];
+    return{q,line:best,count:c.length};
+  });
+  return{pal,pw,lines,dg,mb,mbNear:!mbOverride&&nearJie(date),kong,picks,want};
+}
+function yongText(pk,a){
+  if(!pk.line){if(pk.fu)return pk.q+'不上卦，伏藏在'+['初','二','三','四','五','上'][pk.fu.i]+'爻'+pk.fu.under.qin+'之下（'+pk.fu.stem+pk.fu.br+pk.fu.w+'），代表這件事目前還沒有浮上檯面，需要等待或主動去找。';return pk.q+'不上卦。'}
+  const l=pk.line,pos=['初','二','三','四','五','上'][l.i]+'爻',bits=[];
+  bits.push(pk.q+'在'+pos+'（'+l.stem+l.br+l.w+'）'+(l.shi?'，持世':'')+(l.ying?'，臨應':''));
+  bits.push('月建'+a.mb+'，'+{'旺':'當令而旺，力量充足','相':'得月建生扶，力量不弱','休':'洩氣於月建，力量一般','囚':'被月建所囚，力量偏弱','死':'受月建所剋，力量很弱'}[l.season]);
+  if(l.flags.length)bits.push(l.flags.join('、'));
+  if(l.moving)bits.push('發動，化出'+l.hua.qin+l.hua.stem+l.hua.br+'，為'+l.hua.rel);
+  return bits.join('；')+'。';
+}
+
 const GROUPS=[['整體',['運勢','家運']],['感情家庭',['愛情','婚姻','子女']],['事業財務',['事業','求職求事','改行／轉業','開業創業','合作合夥','財運投資','買賣','周轉']],['生活',['疾病健康','考試','旅行','搬家置產']],['尋找與糾紛',['等人','尋人','失物','訴訟糾紛']],['其他',['其他']]];
 const CATS=GROUPS.flatMap(g=>g[1]);
 const SYM={'乾':'☰','兌':'☱','離':'☲','震':'☳','巽':'☴','坎':'☵','艮':'☶','坤':'☷'};
@@ -310,6 +400,7 @@ function render(c,saved){
   '<div class="four">'+card4('本卦・現況',ben,mv,'本卦')+card4('互卦・過程與內在',hx,[],'互卦')+card4('綜卦・換位思考',zg,[],'綜卦')+card4('錯卦・反面與潛在',cu,[],'錯卦')+card4('變卦・結果與走向',bian,[],'變卦')+'</div>'+
   '<div class="flow"><span class="r-ben"><span class="rpill">本卦</span> 現況</span><i>→</i><span class="r-hu"><span class="rpill">互卦</span> 過程</span><i>→</i><span class="r-bian"><span class="rpill">變爻</span> 轉折點'+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'（無）')+'</span><i>→</i><span class="r-bian"><span class="rpill">變卦</span> 結果</span><small>綜卦看換位思考、錯卦看反面與潛在，作為旁證</small></div>'+
   '<div class="card"><h3>事件演變圖：體用生剋</h3><p class="note" style="margin-top:0">依梅花易數：把本卦分成「體卦」（你自己）和「用卦」（對方或所問的事），看開始→過程→結果每個階段，對你是助力還是阻力。</p>'+tyHTML(tiyong(ben,bian,mv))+'</div>'+
+  '<div class="card"><h3>六爻納甲盤：'+esc(c.cat)+'</h3><p class="note" style="margin-top:0">依京房八宮納甲排出六親、世應與日月旺衰，並依問事類別找出「用神」（代表所問之事的那一爻）。</p>'+njHTML(njOf(c))+'</div>'+
   '<div class="card ai"><h3>輝哥建議：事件的前因後果</h3><p class="note" style="margin-top:0">把本卦→互卦→變爻→變卦當成同一件事的演變，說明因為什麼、所以會怎樣，再用綜卦、錯卦補充提醒。</p><div class="bar2"><button class="main" id="aiBtn">產生輝哥建議</button><span class="st" id="aiSt"></span></div><div class="aiout" id="aiOut"></div><p class="note"><b>免責聲明：</b>解卦內容僅供參考與自我省思，不構成任何專業意見或結果保證；「輝哥建議」由 AI 撰寫，可能有誤。健康、法律、投資與周轉等事項請諮詢專業人士，一切決定由使用者自行負責。<a href="#disclaimer">完整聲明</a></p></div>'+
   '<div class="card story"><h3>各卦白話參考</h3><p class="note" style="margin-top:0">下面是每個卦本身的白話說明，依現況→過程→轉折→結果排列，供對照；事件的前因後果請看上方的輝哥建議。</p>'+storyParts(c).map(([role,t,who,txt],k)=>'<div class="st r-'+role+(k>3?' side':'')+'"><p><span class="rpill">'+t+'</span> <small>'+esc(who)+'</small></p><p>'+esc(txt)+'</p></div>').join('')+'</div>'+
   '<div class="card key"><h3>取辭重點：'+esc(r.t)+(mv.length?'（'+esc(mv.map(i=>ben.yao[i][0]).join('、'))+'）':'')+'</h3><p>依朱熹《易學啟蒙》：'+esc(r.d)+'</p><div class="mvl">'+keyText+'</div></div>'+
@@ -346,6 +437,17 @@ function tyHTML(ty){
   if(!ty)return '<p>這次沒有變爻，體用分不出來，事情變化不大，以本卦的狀況為主。</p>';
   return '<div class="ty">'+ty.st.map((x,k)=>(k?'<i aria-hidden="true">→</i>':'')+'<div class="tyb r-'+REL[x.rs[0]][3]+'"><small>'+x.k+'・'+esc(x.g)+'</small>'+x.t.map((t,j)=>'<p><b>'+SYM[t]+' '+t+'</b>（'+TRI[t].w+'）<br><span class="rpill r-'+REL[x.rs[j]][3]+'">'+REL[x.rs[j]][0]+'</span><small> '+REL[x.rs[j]][1]+'</small></p>').join('')+'</div>').join('')+'</div>'+
   '<p class="tyt"><b>體卦（代表你）：</b>'+SYM[ty.ti]+' '+ty.ti+'（'+TRI[ty.ti].x+'，五行'+TRI[ty.ti].w+'）　<b>整體走勢：</b>'+esc(ty.trend)+'</p>'+(ty.note?'<p class="note">'+esc(ty.note)+'</p>':'');
+}
+function njOf(c){const ben=D[c.g[0]],bian=D[c.g[1]],d=c.date?new Date(c.date+'T12:00:00'):new Date(c.t.slice(0,10).replace(/\//g,'-')+'T12:00:00');const catBase=c.cat.startsWith('其他')?'其他':c.cat;return analyze(ben,bian,movesOf(ben,bian),catBase,c.sex,d,c.mb)}
+const POS6=['初','二','三','四','五','上'];
+function njHTML(a){
+  const rows=[5,4,3,2,1,0].map(i=>{const l=a.lines[i];return '<tr class="'+(l.moving?'mv':'')+'"><td>'+l.shou+'</td><td><b>'+l.qin+'</b></td><td>'+l.stem+l.br+l.w+'</td><td>'+(l.shi?'<span class="rpill r-bian">世</span>':l.ying?'<span class="rpill r-zong">應</span>':'')+'</td><td>'+POS6[i]+'爻'+(l.moving?(l.yang?' ○':' ×'):'')+'</td><td>'+(l.moving?l.hua.qin+l.hua.stem+l.hua.br+l.hua.w+'<br><small>'+l.hua.rel+'</small>':'')+'</td><td><small>'+l.season+(l.flags.length?'・'+l.flags.join('・'):'')+'</small></td></tr>'}).join('');
+  return '<p class="njm">'+esc(a.pal.palace)+'宮'+esc(a.pal.gen)+'卦（五行'+a.pw+'）　日辰：'+a.dg.stem+a.dg.br+'　月建：'+a.mb+'　旬空：'+a.kong.join('、')+'</p>'+(a.mbNear?'<p class="note">今天接近節氣交接，月建可能差一個月，必要時請在確認步驟手動選擇。</p>':'')+
+  '<div class="scroll"><table class="nj"><thead><tr><th>六獸</th><th>六親</th><th>干支</th><th>世應</th><th>爻</th><th>變出</th><th>旺衰</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="yong">'+a.picks.map(pk=>'<p><span class="rpill r-ben">用神</span> '+esc(yongText(pk,a))+'</p>').join('')+'</div>';
+}
+function njText(a){
+  return a.pal.palace+'宮'+a.pal.gen+'卦（五行'+a.pw+'），日辰'+a.dg.stem+a.dg.br+'，月建'+a.mb+'，旬空'+a.kong.join('')+'。六爻由上而下：'+[5,4,3,2,1,0].map(i=>{const l=a.lines[i];return POS6[i]+'爻'+l.shou+l.qin+l.stem+l.br+l.w+(l.shi?'（世）':'')+(l.ying?'（應）':'')+(l.moving?'動化'+l.hua.qin+l.hua.stem+l.hua.br+'（'+l.hua.rel+'）':'')+'['+l.season+(l.flags.length?'、'+l.flags.join('、'):'')+']'}).join('；')+'。用神：'+a.picks.map(pk=>yongText(pk,a)).join(' ');
 }
 function storyParts(c){
   const ben=D[c.g[0]],bian=D[c.g[1]],hx=huOf(ben),zg=zongOf(ben),cu=cuoOf(ben),mv=movesOf(ben,bian),r=rule(ben,bian,mv);
@@ -408,13 +510,13 @@ function promptText(){
   '【個案問題】'+(c.q||'未提供具體問題，請以整體運勢解讀')+'\n【問事類別】'+c.cat+'\n'+
   '【解卦架構】本卦＝現況，互卦＝過程，變爻＝轉折點，變卦＝結果；綜卦（換位思考）與錯卦（反面）作為旁證。\n'+g('本卦・現況',ben)+g('互卦・過程與內在',hx,'，取本卦二三四爻為下卦、三四五爻為上卦')+g('綜卦・換位思考（對方或另一個角度）',zg,'，本卦上下顛倒')+g('錯卦・反面與潛在面',cu,'，本卦六爻陰陽全反')+g('變卦・結果',bian)+
   '【變爻（事情發生轉折的節點）】'+(c.mv.length?'\n'+c.mv.map(i=>line(ben,i)).join('\n'):'無變爻')+'\n'+
-  '【朱熹取辭】'+r.t+'：'+r.d+'\n'+main+'\n【梅花易數・體用生剋（事件演變的依據）】'+tyText(tiyong(ben,bian,c.mv))+'\n【時機推算】'+timing+'\n\n'+
+  '【朱熹取辭】'+r.t+'：'+r.d+'\n'+main+'\n【梅花易數・體用生剋（事件演變的依據）】'+tyText(tiyong(ben,bian,c.mv))+'\n【六爻納甲（類別判斷的依據）】'+njText(njOf(c))+'\n【時機推算】'+timing+'\n\n'+
   '請只輸出純文字，不要用 Markdown 符號（不要 # 或 **）。\n'+
   '最重要的原則：易經是看「事件的演變與因果」，不是把每個卦分開解釋。請把本卦→互卦→變爻→變卦看成同一件事的前因後果：因為現況是這樣，所以過程中會那樣；過程中因為某個轉折，所以最後走向那樣。每一步都要說清楚「為什麼會走到下一步」，並且扣緊個案的問題與類別。事件演變的好壞起伏，要以【梅花易數・體用生剋】的開始、過程、結果為依據（例如開始受壓制、過程比和、結果得助，就寫成先難、穩住、後來有人幫忙而轉好），再用卦爻辭說明具體情境。全部用口語白話，像老師面對面講給個案聽；不要逐字翻譯原文，原文最多引用關鍵的一兩句。\n'+
   '依下面五段輸出，每段標題單獨一行、格式完全照寫：\n'+
   '【事件演變】\n用一段完整、連貫的白話（約 400 到 600 字），依序講：起因與現況（本卦）→因此在過程中會發生什麼、內在怎麼變化（互卦）→轉折在哪裡、因為什麼而轉（變爻'+(c.mv.length?'：'+c.mv.map(i=>ben.yao[i][0]).join('、')+'，以主要取辭為重點':'，這次沒有變爻，說明為何不會有明顯轉折')+'）→所以最後的結果與走向（變卦）。段落之間要用「因為…所以…」「於是」「也因此」「最後」等因果連接，讀起來是一個完整的故事。\n'+
   '【旁證提醒】\n用綜卦（換位思考：對方或旁人怎麼看）與錯卦（反面：容易忽略的風險）補充上面的演變，說明它們會怎麼影響這件事的發展，2 到 4 句。\n'+
-  '【卦意判斷】\n根據上面的演變，對照「'+c.cat+'」這一類寫 3 到 5 點具體判斷，每點一行，以「・」開頭。\n'+
+  '【卦意判斷】\n根據上面的演變，對照「'+c.cat+'」這一類，並依【六爻納甲】的用神旺衰、動變、世應關係，寫 3 到 5 點具體判斷，每點一行，以「・」開頭。\n'+
   '【總和報告】\n吉凶傾向：（大吉、吉、小吉、平、小凶、凶之一，再用一句話說明原因）\n一句話總結：（用一句話說出這件事的前因後果）\n時機：（依上面的時機推算，說明大約多久、什麼時候適合行動或等待）\n'+
   '【卦理提示】\n針對這件事的演變方向，寫 3 點具體可行的做法，說明在哪個階段該做什麼，每點一行，以「・」開頭。\n\n'+
 '要求：以主要取辭為判斷重點；引用原文時要用上面提供的文字，不要自己改字；不要做絕對的保證或恐嚇；如果類別是疾病健康，要提醒以醫師診斷為準；如果是訴訟糾紛，要提醒諮詢律師；如果是財運投資、買賣、周轉、合作合夥或開業創業，要提醒諮詢財務或相關專業人士，且不要給出具體的買賣標的或金額建議。全文約 1000 到 1400 字。';
@@ -468,6 +570,7 @@ function pdfHTML(){
   '<div class="five">'+box('ben','本卦・現況',ben)+box('hu','互卦・過程',hx)+box('zong','綜卦・換位',zg)+box('cuo','錯卦・反面',cu)+box('bian','變卦・結果',bian)+'</div>'+ai+
   '<h2>各卦白話參考</h2>'+storyParts(c).map(([role,t,who,txt])=>sec(role,t+'（'+who+'）',txt)).join('')+
   '<h2>事件演變圖：體用生剋</h2>'+sec('','開始→過程→結果',tyText(tiyong(ben,bian,c.mv)))+
+  '<h2>六爻納甲</h2>'+sec('',c.cat,njText(njOf(c)))+
   '<h2>取辭重點：'+esc(r.t)+(c.mv.length?'（'+esc(c.mv.map(i=>ben.yao[i][0]).join('、'))+'）':'')+'</h2><p>依朱熹《易學啟蒙》：'+esc(r.d)+'</p>'+
   (c.mv.length?'<h2>變爻（轉折點）</h2>'+c.mv.slice().reverse().map(i=>'<p><span class="o">'+esc(ben.yao[i][0]+'：'+ben.yao[i][1])+'</span><br>白話：'+esc(ben.yao[i][3])+'<br>卦理提示：'+esc(ben.yao[i][4])+'<br><span style="color:#666;font-size:13px">爻位：'+esc(posText(ben,i))+'</span></p>').join(''):'')+
   '<h2>各卦卦意</h2>'+gsec('ben','本卦',ben)+gsec('hu','互卦',hx)+gsec('zong','綜卦',zg)+gsec('cuo','錯卦',cu)+gsec('bian','變卦',bian)+
@@ -517,26 +620,27 @@ function reportText(){
   ...gt('互卦',hx),...gt('綜卦',zg),...gt('錯卦',cu),...gt('變卦',bian),...r.p.filter(x=>x.g==='bian'&&x.y>=0).map(x=>yt(bian,x.y)),'',c.ai||'','','【免責聲明】','本工具依《周易》原文與傳統解卦方法提供參考解讀，內容僅供個人省思、學習與參考，不構成任何專業意見，也不保證任何結果。','「輝哥建議」由 AI 依卦象自動撰寫，可能有不完整或不正確之處，請自行判斷。','涉及健康與疾病，請以醫師的診斷與治療為準；涉及法律與訴訟，請諮詢律師；涉及投資、買賣、借貸與周轉，請諮詢合格的財務或金融專業人士。','任何決定與行動，仍由使用者自行判斷並承擔結果，本工具及製作者不負任何法律責任。','解卦紀錄只存在你自己的瀏覽器中，不會上傳；個案的個人資料請自行妥善保管。'].join('\n');
 }
 async function copyAll(){try{await navigator.clipboard.writeText(reportText());$('copySt').textContent='已複製，可以貼到 Word 或 LINE。'}catch(e){$('copySt').textContent='這個視窗不允許複製，請改用滑鼠選取文字。'}}
-function saveHist(){const list=store.get().filter(x=>x.id!==cur.id);list.unshift({id:cur.id,t:cur.t,q:cur.q,cat:cur.cat,g:cur.g,ai:cur.ai||''});store.set(list)}
+function saveHist(){const list=store.get().filter(x=>x.id!==cur.id);list.unshift({id:cur.id,t:cur.t,q:cur.q,cat:cur.cat,g:cur.g,date:cur.date,sex:cur.sex,mb:cur.mb,ai:cur.ai||''});store.set(list)}
 function showHist(){
   const list=store.get();
   openDlg('解卦紀錄',list.length?list.map((x,k)=>'<div class="hi"><div>'+esc(x.q||'（未填問題）')+'<small>'+esc(x.t)+'・'+esc(x.cat)+'・'+esc(gname(D[x.g[0]]))+' → '+esc(gname(D[x.g[1]]))+'</small></div><button data-o="'+k+'">開啟</button><button data-d="'+k+'">刪除</button></div>').join(''):'<p>還沒有解卦紀錄。</p>');
 }
 $('dB').addEventListener('click',e=>{
   const b=e.target.closest('button[data-o],button[data-d]');if(!b)return;const list=store.get();
-  if(b.dataset.o){const x=list[+b.dataset.o];$('q').value=x.q;cat=x.cat;const a=D[x.g[0]],v=D[x.g[1]];sel={bu:a.upper,bl:a.lower,vu:v.upper,vl:v.lower};syncChips();previews();$('dlg').close();render(x,1);$('report').scrollIntoView({behavior:'smooth'})}
+  if(b.dataset.o){const x=list[+b.dataset.o];$('q').value=x.q;cat=x.cat;const a=D[x.g[0]],v=D[x.g[1]];sel={bu:a.upper,bl:a.lower,vu:v.upper,vl:v.lower};if(x.date)$('qDate').value=x.date;$('qSex').value=x.sex||'';$('qMonth').value=x.mb||'';syncChips();previews();$('dlg').close();render(x,1);$('report').scrollIntoView({behavior:'smooth'})}
   if(b.dataset.d){list.splice(+b.dataset.d,1);store.set(list);showHist()}
 });
 $('histBtn').onclick=()=>{if(D.length)showHist()};
 $('goBtn').onclick=()=>{
   if(!D.length)return;
   const d=new Date(),pad=n=>String(n).padStart(2,'0');
-  const c={id:Date.now().toString(36),t:d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()),q:$('q').value.trim(),cat,g:[hexOf(sel.bu,sel.bl).n-1,hexOf(sel.vu,sel.vl).n-1]};
+  const c={id:Date.now().toString(36),t:d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()),q:$('q').value.trim(),cat,g:[hexOf(sel.bu,sel.bl).n-1,hexOf(sel.vu,sel.vl).n-1],date:$('qDate').value,sex:$('qSex').value,mb:$('qMonth').value};
   render(c);saveHist();$('report').scrollIntoView({behavior:'smooth'});
   setTimeout(()=>{if(sampleFn)runAI()},300);
 };
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.forEach(h=>byKey[key(h.p)]=h);previews()}).catch(()=>{$('e0').textContent='卦象資料載入失敗，請重新整理頁面。'});
+{const d=new Date(),pad=n=>String(n).padStart(2,'0');$('qDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('qMonth').innerHTML+=BR.map(b=>'<option value="'+b+'">'+b+'月</option>').join('')}
 go(0);window.scrollTo(0,0);
 (async()=>{try{const dk=await claude.use('desktop');if(dk&&dk.install&&!dk.fs){const s=await dk.install.state();if(s==='available'||s==='installed'){const b=$('installBtn');b.hidden=false;b.textContent=s==='installed'?'開啟桌面程式':'安裝成桌面程式';b.onclick=()=>s==='installed'?dk.install.open?.():dk.install.request()}}}catch(e){}})();
 }
