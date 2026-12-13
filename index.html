@@ -38,7 +38,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 </style>
 <header><div class="wrap">
 <h1>白話易經解卦</h1>
-<p>本卦・互卦・綜卦・錯卦・變卦　<span style="border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px">版本 v1.5</span></p>
+<p>本卦・互卦・綜卦・錯卦・變卦　<span style="border:1px solid var(--red);background:var(--red);color:#fff;border-radius:999px;padding:0 10px;font-size:13px">版本 v1.6</span></p>
 <span class="sp"></span>
 <button id="installBtn" hidden>安裝成桌面程式</button>
 <button id="histBtn">解卦紀錄</button>
@@ -56,7 +56,7 @@ header button{border-color:var(--hdink);color:var(--hdink)}
 .panel .lead{margin:0 0 16px;color:var(--mute)}
 .panel textarea{width:100%;min-height:90px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical}
 .lbl{display:block;font-weight:700;margin:16px 0 8px}
-.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats{display:grid;gap:10px}.cg{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:start}.cg>span{font-size:14px;color:var(--mute);padding-top:9px}.cg>div{display:flex;flex-wrap:wrap;gap:8px}#catOther{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-left:calc(6.5em + 8px);max-width:320px}@media(max-width:560px){.cg{grid-template-columns:1fr}.cg>span{padding:0}#catOther{margin-left:0}}
 .cats button{min-height:40px;padding:0 14px;border-color:var(--line);color:var(--ink);font-weight:400}
 .cats button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--hd);border-color:var(--hd);color:var(--hdink)}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px;align-items:start}
@@ -214,7 +214,8 @@ dialog::backdrop{background:rgb(20 12 4/.45)}
 
 <script>
 {
-const CATS=['運勢','愛情','家運','子女','周轉','買賣','疾病','找人','尋人','失物','旅行','考試','改行／轉業','求職求事','訴訟糾紛'];
+const GROUPS=[['整體',['運勢','家運']],['感情家庭',['愛情','婚姻','子女']],['事業財務',['事業','求職求事','改行／轉業','開業創業','合作合夥','財運投資','買賣','周轉']],['生活',['疾病健康','考試','旅行','搬家置產']],['尋找與糾紛',['等人','尋人','失物','訴訟糾紛']],['其他',['其他']]];
+const CATS=GROUPS.flatMap(g=>g[1]);
 const SYM={'乾':'☰','兌':'☱','離':'☲','震':'☳','巽':'☴','坎':'☵','艮':'☶','坤':'☷'};
 const ORDER=['乾','兌','離','震','巽','坎','艮','坤'];
 const TRI={'乾':{k:[1,1,1],x:'天',s:'剛健',d:'西北',w:'金',f:'父',b:'頭'},'坤':{k:[0,0,0],x:'地',s:'柔順',d:'西南',w:'土',f:'母',b:'腹'},'震':{k:[1,0,0],x:'雷',s:'動',d:'東',w:'木',f:'長男',b:'足'},'巽':{k:[0,1,1],x:'風',s:'入',d:'東南',w:'木',f:'長女',b:'股'},'坎':{k:[0,1,0],x:'水',s:'陷',d:'北',w:'水',f:'中男',b:'耳'},'離':{k:[1,0,1],x:'火',s:'附麗',d:'南',w:'火',f:'中女',b:'目'},'艮':{k:[0,0,1],x:'山',s:'止',d:'東北',w:'土',f:'少男',b:'手'},'兌':{k:[1,1,0],x:'澤',s:'喜悅',d:'西',w:'金',f:'少女',b:'口'}};
@@ -260,11 +261,15 @@ function rule(ben,bian,mv){
 }
 
 /* ---------- 步驟 ---------- */
-$('cats').innerHTML=CATS.map(c=>'<button aria-pressed="'+(c===cat)+'">'+c+'</button>').join('');
-$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('cats').innerHTML=GROUPS.map(([g,cs])=>'<div class="cg"><span>'+g+'</span><div>'+cs.map(c=>'<button aria-pressed="'+(c===cat)+'">'+(c==='其他'?'其他（自己填寫）':c)+'</button>').join('')+'</div></div>').join('')+'<input id="catOther" type="text" maxlength="20" placeholder="例如：寵物、選舉、裝修" hidden>';
+const catBtns=()=>[...$('cats').querySelectorAll('button')];
+const catName=b=>b.textContent.startsWith('其他')?'其他':b.textContent;
+function setCatUI(){const other=cat.startsWith('其他');catBtns().forEach(x=>x.setAttribute('aria-pressed',other?catName(x)==='其他':catName(x)===cat));$('catOther').hidden=!other;if(other)$('catOther').value=cat.replace(/^其他：?/,'')}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=catName(b);setCatUI();if(cat==='其他')$('catOther').focus();$('e0').textContent=''};
+$('catOther').oninput=()=>{cat='其他：'+$('catOther').value.trim();$('e0').textContent=''};
 document.querySelectorAll('.chips').forEach(c=>{const k=c.dataset.k;c.innerHTML=ORDER.map(t=>'<button class="chip" data-t="'+t+'" aria-pressed="'+(sel[k]===t)+'"><b>'+SYM[t]+'</b>'+t+'・'+TRI[t].x+'</button>').join('');
   c.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel[k]=b.dataset.t;[...c.children].forEach(x=>x.setAttribute('aria-pressed',x===b));previews()}});
-function syncChips(){document.querySelectorAll('.chips').forEach(c=>[...c.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===sel[c.dataset.k])));[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===cat))}
+function syncChips(){document.querySelectorAll('.chips').forEach(c=>[...c.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===sel[c.dataset.k])));setCatUI()}
 function previews(){
   if(!D.length)return;
   const ben=hexOf(sel.bu,sel.bl),bian=hexOf(sel.vu,sel.vl),mv=movesOf(ben,bian);
@@ -277,6 +282,7 @@ function confirmView(){
   $('confirm').innerHTML='<div class="qbox"><b>問題：</b>'+esc($('q').value.trim()||'（未填，將以整體運勢解讀）')+'<br><b>類別：</b>'+esc(cat)+'</div><div class="sum">'+c('本卦・現況',ben,mv)+c('互卦・過程',huOf(ben))+c('綜卦・換位',zongOf(ben))+c('錯卦・反面',cuoOf(ben))+c('變卦・結果',bian)+'</div><p class="qbox" style="margin-top:14px"><b>'+esc(r.t)+(mv.length?'：'+esc(mv.map(i=>ben.yao[i][0]).join('、')):'')+'</b>　'+esc(r.d)+'</p>';
 }
 function go(n){
+  if(n>0&&cat.startsWith('其他')&&!cat.replace(/^其他：?/,'')){go(0);$('e0').textContent='請填寫「其他」的類別名稱';return}
   step=n;document.querySelectorAll('.panel').forEach(p=>p.hidden=+p.dataset.step!==n);
   [...$('steps').children].forEach((li,i)=>{li.className=i===n?'on':i<n?'done':''});
   if(n===3)confirmView();
@@ -364,7 +370,7 @@ function promptText(){
   '【卦意判斷】\n綜合以上，對照「'+c.cat+'」這一類寫 3 到 5 點判斷，每點一行，以「・」開頭。\n'+
   '【總和報告】\n吉凶傾向：（大吉、吉、小吉、平、小凶、凶之一，再用一句話說明）\n整體走勢：（把現況、過程、轉折、結果串成一段話）\n時機：（依上面的時機推算，說明大約多久、什麼時候適合行動或等待）\n'+
   '【卦理提示】\n針對個案問事的方向，寫 3 點具體可行的提醒或做法，每點一行，以「・」開頭。\n\n'+
-  '要求：以主要取辭為判斷重點；引用原文時要用上面提供的文字，不要自己改字；不要做絕對的保證或恐嚇；如果類別是疾病，要提醒以醫師診斷為準；如果是訴訟或周轉，要提醒諮詢專業人士。全文約 1000 到 1400 字。';
+  '要求：以主要取辭為判斷重點；引用原文時要用上面提供的文字，不要自己改字；不要做絕對的保證或恐嚇；如果類別是疾病健康，要提醒以醫師診斷為準；如果是訴訟糾紛，要提醒諮詢律師；如果是財運投資、買賣、周轉、合作合夥或開業創業，要提醒諮詢財務或相關專業人士，且不要給出具體的買賣標的或金額建議。全文約 1000 到 1400 字。';
 }
 const SEC=[['本卦・現況','ben'],['互卦・過程','hu'],['綜卦・換位思考','zong'],['錯卦・反面與潛在','cuo'],['變爻・轉折點','bian'],['變卦・結果','bian'],['卦意判斷',''],['總和報告',''],['卦理提示','']];
 function showAI(text){
