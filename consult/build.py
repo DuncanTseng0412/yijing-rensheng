@@ -29,6 +29,6 @@ def ring(R,size,col,op,taiji=True):
         s.append(f'<circle cx="{c}" cy="{c}" r="{r}" fill="none" stroke="{navy}" stroke-opacity=".25"/>')
     s.append('</svg>'); return ''.join(s)
 t=open(os.path.join(H,'src','template.html'),encoding='utf-8').read()
-t=t.replace('__TAIJI__',ring(170,460,'#2c4563',.55)).replace('__RING__',ring(128,340,'#2c4563',.35,False)).replace('__DATA__',open(os.path.join(H,'src','consult_data.json'),encoding='utf-8').read())
+t=t.replace('__TAIJI__',ring(170,460,'#2c4563',.55)).replace('__RING__',ring(128,340,'#2c4563',.35,False)).replace('__DATA__',open(os.path.join(H,'src','consult_data.json'),encoding='utf-8').read()).replace('__HELP__',__import__('markdown').markdown(open(os.path.join(H,'操作手冊.md'),encoding='utf-8').read().split('\n',1)[1],extensions=['tables']))
 open(os.path.join(H,'易經人生_生涯諮詢原型_v2.html'),'w',encoding='utf-8').write(t)
 print('built')

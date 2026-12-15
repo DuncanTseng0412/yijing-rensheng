@@ -127,6 +127,9 @@ details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight
 .ai .hd b{color:var(--navy);font-size:16px;letter-spacing:2px}.ai .st{font-size:13px;color:var(--muted)}
 .ai .out{font-size:15px;line-height:1.95;white-space:pre-wrap}
 .ai .out h5{font-size:15px;color:#8a5c14;margin:10px 0 2px}
+.help h1{font-size:22px;margin:12px 0 6px}.help h2{font-size:19px;margin:18px 0 6px;padding-top:10px;border-top:1px solid rgba(44,69,99,.12)}.help h3{font-size:16px;margin:14px 0 4px}
+.help p,.help li{font-size:15px;line-height:1.85}.help ul{padding-left:1.3em;margin:4px 0}.help blockquote{margin:8px 0;padding:8px 12px;background:rgba(240,200,110,.16);border-radius:10px;color:#6b5320}.help blockquote p{margin:0;font-size:14px}
+.help table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}.help th,.help td{border:1px solid rgba(44,69,99,.15);padding:6px 8px;text-align:left;vertical-align:top}.help th{background:rgba(44,69,99,.06)}.help code{font-size:13px;background:rgba(44,69,99,.07);padding:1px 4px;border-radius:4px}.help hr{display:none}
 @media(max-width:900px){
  .hero{grid-template-columns:1fr;min-height:auto}.vis{order:-1;min-height:300px}.vis svg{width:min(300px,78%)}.vis .glow{width:420px;height:420px}
  .two{grid-template-columns:1fr}.side{position:relative;order:-1}.gbox{width:min(250px,70%)}
@@ -136,7 +139,7 @@ details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight
 @media(max-width:520px){header{padding:12px}.brand span{display:none}.steps span{font-size:12px;padding:4px 9px}.cmp{grid-template-columns:1fr}.cmp .ar{transform:rotate(90deg)}.seasons{gap:5px}}
 </style></head><body>
 <div class="sky"><div class="grid"></div><div class="cloud" style="width:520px;height:220px;left:-120px;top:8%"></div><div class="cloud" style="width:420px;height:160px;right:8%;top:2%;opacity:.8"></div><div class="cloud" style="width:620px;height:240px;left:30%;bottom:6%;opacity:.7"></div></div>
-<header><div class="brand" data-go="home"><div class="seal">易經人生</div><span>易經人生．生涯諮詢</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="steps" id="steps"></div><button class="gear" id="gear">⚙ 設定</button></div></header>
+<header><div class="brand" data-go="home"><div class="seal">易經人生</div><span>易經人生．生涯諮詢</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="steps" id="steps"></div><button class="gear" id="helpBtn">？ 操作說明</button><button class="gear" id="gear">⚙ 設定</button></div></header>
 <div class="modal" id="modal"><div class="box">
 <h2>環境設定</h2><p class="sub">設定只存在這台裝置的瀏覽器裡。</p>
 <label class="f">諮詢師名稱</label><input class="t" id="sName" placeholder="輝哥">
@@ -154,11 +157,12 @@ details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight
 <div class="tip" id="sKeyTip" style="display:none">金鑰只存在這台裝置，會直接送到 Anthropic 計費；請勿在公用電腦上使用。</div>
 <div class="nav"><button class="btn ghost sm" id="sCancel">取消</button><button class="btn gold sm" id="sSave">儲存</button></div>
 </div></div>
+<div class="modal" id="help"><div class="box help" style="max-width:760px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:var(--navy);font-size:18px">操作說明</b><button class="btn ghost sm" id="helpClose">關閉</button></div>__HELP__<div class="nav"><span></span><button class="btn gold sm" id="helpClose2">我知道了</button></div></div></div>
 <main>
 <section class="page on" id="p-home"><div class="hero"><div>
  <div class="cap">易 經 ・ 生 涯 諮 詢</div><h1>問一卦，<br>看清生涯的<em>下一步</em></h1>
  <p class="lead">生涯不是算命的決定，而是<b>一面看局勢的鏡子</b>——你現在站在哪個位置、轉機落在哪一層、往下走會遇見什麼。從天、人、地三個角度，把心中的處境畫成一個卦。</p>
- <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn gold" data-go="ask">開始問卦</button><button class="btn ghost" id="how">先看怎麼問</button></div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn gold" data-go="ask">開始問卦</button><button class="btn ghost" id="how">先看怎麼問</button><button class="btn ghost" onclick="document.getElementById('help').classList.add('on')">操作說明</button></div>
  <div class="trio"><div><b>本卦</b><span>現在的處境</span></div><div><b>互卦</b><span>過程的關鍵</span></div><div><b>變卦</b><span>可能的結果</span></div></div>
  <div class="tip" id="howbox" style="display:none;max-width:520px">一次只問一個問題，不要問「會不會、什麼時候」這種複合問題。<br>可以這樣問：「我正面臨工作與家庭失衡，可以怎麼面對？」「如果想轉換工作，目前適合嗎？可以怎麼開始？」</div>
 </div><div class="vis"><div class="glow"></div>__TAIJI__<div class="seal">易經人生</div></div></div></section>
@@ -313,7 +317,7 @@ function openCfg(){$('sName').value=CFG.name;document.querySelectorAll('[name=st
  document.querySelectorAll('[name=ai]').forEach(r=>r.checked=r.value===CFG.ai);$('sKey').value=CFG.key;cfgVis();$('modal').classList.add('on')}
 function cfgVis(){const sty=(document.querySelector('[name=sty]:checked')||{}).value,ai=(document.querySelector('[name=ai]:checked')||{}).value;
  $('sCustom').style.display=sty==='自訂'?'block':'none';$('sKey').style.display=$('sKeyTip').style.display=ai==='key'?'block':'none'}
-$('modal').onchange=cfgVis;$('gear').onclick=openCfg;$('sCancel').onclick=()=>$('modal').classList.remove('on');
+$('modal').onchange=cfgVis;$('helpBtn').onclick=()=>$('help').classList.add('on');$('helpClose').onclick=$('helpClose2').onclick=()=>$('help').classList.remove('on');$('help').onclick=e=>{if(e.target.id==='help')$('help').classList.remove('on')};$('gear').onclick=openCfg;$('sCancel').onclick=()=>$('modal').classList.remove('on');
 $('sSave').onclick=()=>{CFG.name=$('sName').value.trim()||'輝哥';CFG.style=(document.querySelector('[name=sty]:checked')||{}).value||'溫暖陪伴';CFG.custom=$('sCustom').value.trim();
  CFG.ai=(document.querySelector('[name=ai]:checked')||{}).value||'claude';CFG.key=$('sKey').value.trim();
  try{localStorage.setItem(SK,JSON.stringify(CFG))}catch(e){}$('modal').classList.remove('on');AIC={};sampleFn=null}

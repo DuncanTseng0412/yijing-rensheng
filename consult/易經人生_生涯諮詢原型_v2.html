@@ -127,6 +127,9 @@ details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight
 .ai .hd b{color:var(--navy);font-size:16px;letter-spacing:2px}.ai .st{font-size:13px;color:var(--muted)}
 .ai .out{font-size:15px;line-height:1.95;white-space:pre-wrap}
 .ai .out h5{font-size:15px;color:#8a5c14;margin:10px 0 2px}
+.help h1{font-size:22px;margin:12px 0 6px}.help h2{font-size:19px;margin:18px 0 6px;padding-top:10px;border-top:1px solid rgba(44,69,99,.12)}.help h3{font-size:16px;margin:14px 0 4px}
+.help p,.help li{font-size:15px;line-height:1.85}.help ul{padding-left:1.3em;margin:4px 0}.help blockquote{margin:8px 0;padding:8px 12px;background:rgba(240,200,110,.16);border-radius:10px;color:#6b5320}.help blockquote p{margin:0;font-size:14px}
+.help table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}.help th,.help td{border:1px solid rgba(44,69,99,.15);padding:6px 8px;text-align:left;vertical-align:top}.help th{background:rgba(44,69,99,.06)}.help code{font-size:13px;background:rgba(44,69,99,.07);padding:1px 4px;border-radius:4px}.help hr{display:none}
 @media(max-width:900px){
  .hero{grid-template-columns:1fr;min-height:auto}.vis{order:-1;min-height:300px}.vis svg{width:min(300px,78%)}.vis .glow{width:420px;height:420px}
  .two{grid-template-columns:1fr}.side{position:relative;order:-1}.gbox{width:min(250px,70%)}
@@ -136,7 +139,7 @@ details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight
 @media(max-width:520px){header{padding:12px}.brand span{display:none}.steps span{font-size:12px;padding:4px 9px}.cmp{grid-template-columns:1fr}.cmp .ar{transform:rotate(90deg)}.seasons{gap:5px}}
 </style></head><body>
 <div class="sky"><div class="grid"></div><div class="cloud" style="width:520px;height:220px;left:-120px;top:8%"></div><div class="cloud" style="width:420px;height:160px;right:8%;top:2%;opacity:.8"></div><div class="cloud" style="width:620px;height:240px;left:30%;bottom:6%;opacity:.7"></div></div>
-<header><div class="brand" data-go="home"><div class="seal">易經人生</div><span>易經人生．生涯諮詢</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="steps" id="steps"></div><button class="gear" id="gear">⚙ 設定</button></div></header>
+<header><div class="brand" data-go="home"><div class="seal">易經人生</div><span>易經人生．生涯諮詢</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="steps" id="steps"></div><button class="gear" id="helpBtn">？ 操作說明</button><button class="gear" id="gear">⚙ 設定</button></div></header>
 <div class="modal" id="modal"><div class="box">
 <h2>環境設定</h2><p class="sub">設定只存在這台裝置的瀏覽器裡。</p>
 <label class="f">諮詢師名稱</label><input class="t" id="sName" placeholder="輝哥">
@@ -154,11 +157,112 @@ details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight
 <div class="tip" id="sKeyTip" style="display:none">金鑰只存在這台裝置，會直接送到 Anthropic 計費；請勿在公用電腦上使用。</div>
 <div class="nav"><button class="btn ghost sm" id="sCancel">取消</button><button class="btn gold sm" id="sSave">儲存</button></div>
 </div></div>
+<div class="modal" id="help"><div class="box help" style="max-width:760px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:var(--navy);font-size:18px">操作說明</b><button class="btn ghost sm" id="helpClose">關閉</button></div><blockquote>
+<p>本工具協助生涯諮詢師，依《易生涯》的步驟，和個案一起把處境畫成卦，再結合《易經》原文與 AI 解讀進行諮詢。
+卦象是幫助覺察的鏡子，不是命運的定論；所有解讀僅供諮詢參考。</p>
+</blockquote>
+<hr />
+<h2>一、開啟方式</h2>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>怎麼開</th>
+<th>AI 解讀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude 線上版</td>
+<td>點輝哥提供的連結，在 Claude 中開啟</td>
+<td>自動使用你自己的 Claude 帳號；第一次會跳出同意視窗，按同意即可</td>
+</tr>
+<tr>
+<td>下載版</td>
+<td>從 GitHub 下載 <code>consult/易經人生_生涯諮詢原型_v2.html</code>，用瀏覽器開啟</td>
+<td>到「⚙ 設定」填入自己的 Anthropic API 金鑰；不填則改為「複製提示詞」</td>
+</tr>
+</tbody>
+</table>
+<p>手機、平板、筆電都可以使用，畫面會自動調整。</p>
+<hr />
+<h2>二、第一次使用：環境設定（右上角「⚙ 設定」）</h2>
+<ol>
+<li><strong>諮詢師名稱</strong>：預設「輝哥」，改成你的稱呼後，解讀標題會跟著變（例如「王老師解讀」）。</li>
+<li><strong>建議風格</strong>：</li>
+<li>溫暖陪伴：先同理，再慢慢引導</li>
+<li>務實行動：直接點出重點，給具體步驟</li>
+<li>教練提問：多用提問，讓個案自己找答案</li>
+<li>自訂：自己寫，例如「口吻像長輩，常用生活比喻」</li>
+<li><strong>AI 來源</strong>：</li>
+<li>在 Claude 裡自動使用（建議）</li>
+<li>使用自己的 Anthropic API 金鑰（下載版用；費用依用量計，請勿在公用電腦使用）</li>
+<li>不使用 AI，只產生提示詞，自己貼到 Claude 或 ChatGPT</li>
+<li>按「儲存」。設定只存在這台裝置的瀏覽器中。</li>
+</ol>
+<hr />
+<h2>三、諮詢流程（六步）</h2>
+<p>畫面上方的步驟列會顯示進度，已完成的步驟可以點回去。</p>
+<h3>1. 問事</h3>
+<ul>
+<li>先請個案深呼吸、閉上眼睛，只想著「最近最牽掛或待解決的問題」。</li>
+<li>填入 <strong>個案代號</strong>（不要填真實姓名）、選 <strong>問事分類</strong>（沒有合適的選「其他」並自行輸入）。</li>
+<li>和個案確認後寫下 <strong>主述</strong>。一次只問一個問題，避免「會不會、什麼時候」的複合問題。</li>
+<li>好的問法：「我正面臨……，可以怎麼面對？」「如果想轉換工作，目前適合嗎？可以怎麼開始？」</li>
+</ul>
+<h3>2. 畫本卦</h3>
+<ul>
+<li>依「<strong>人 → 地 → 天</strong>」的順序，和個案討論每一層的狀態，各選一個季節：</li>
+<li>人：自己的狀態　地：所處領域的狀態　天：整體大環境的狀態</li>
+<li>春：如嶄新的開始　夏：最鼎盛、活絡　秋：接近完成、資源漸耗　冬：志向難伸，仍懷轉機</li>
+<li>每點一層，右邊的卦就長出兩爻；三層選完即出現本卦與互卦。按「<strong>解本卦</strong>」。</li>
+</ul>
+<h3>3. 本卦處境</h3>
+<ul>
+<li>左邊是插畫卡和 <strong>覺察提問</strong>，可以直接請個案看圖、回答提問。</li>
+<li>右邊是卦意、處境、轉機、卦辭與卦象的啟示。</li>
+<li>下方依序是：<strong>為什麼是這一卦</strong>、<strong>AI 解讀</strong>、<strong>易經原文與白話</strong>、書中的 <strong>狀態處境／處事特質／行動建議</strong>。</li>
+</ul>
+<h3>4. 覺察變爻</h3>
+<ul>
+<li>依「人 → 地 → 天」，請個案讀每一爻旁的覺察卡提問。</li>
+<li>個案覺得「說中了、有感」的，諮詢師點「<strong>此爻變動</strong>」；可以都不變，也可以全部變。</li>
+<li>右邊會即時標出變爻（紅色）並算出變卦。按「<strong>解卦</strong>」。</li>
+</ul>
+<h3>5. 解卦</h3>
+<ul>
+<li>用分頁切換：<strong>本卦</strong>（現在的處境）、<strong>互卦</strong>（過程的關鍵）、<strong>變卦</strong>（可能的結果）。</li>
+<li>變卦頁會先列出 <strong>變爻前後對照</strong>：這個位置代表什麼、原先 → 轉為、轉變的意義、給個案的提醒，以及依朱熹規則的解讀重點。</li>
+<li>每一卦都有 AI 解讀，不滿意可按「重新產生」。</li>
+</ul>
+<h3>6. 總結</h3>
+<ul>
+<li>「現在 → 過程 → 結果」三格，看事情的來龍去脈。</li>
+<li>AI 產出給諮詢師的總結：因果脈絡、解讀重點、建議追問、本週可做的行動。</li>
+<li>接下來可以：</li>
+<li><strong>同一問題再問</strong>：回到畫卦，重新畫一次。</li>
+<li><strong>換問題（同一個案）</strong>：回到問事，代號保留。</li>
+<li><strong>匯出 PDF</strong>：使用瀏覽器的列印功能另存 PDF。</li>
+</ul>
+<hr />
+<h2>四、常見問題</h2>
+<ul>
+<li><strong>AI 解讀沒有出現？</strong> 線上版請確認已按同意；下載版請到設定填金鑰，或改用「複製提示詞」。</li>
+<li><strong>出現「使用太頻繁」？</strong> 稍等一下再按「重新產生」。</li>
+<li><strong>想改季節或變爻？</strong> 點上方步驟列回到該步驟修改，後面的解讀會自動重新產生。</li>
+</ul>
+<hr />
+<h2>五、注意事項</h2>
+<ul>
+<li>個案資料請用代號，不要輸入可辨識身分的資訊。</li>
+<li>AI 解讀用來協助諮詢師思考，請依現場狀況判斷，不要直接當作結論告訴個案。</li>
+<li>目前為原型，尚未提供個案紀錄存檔；插畫卡仍為色調示意圖。</li>
+</ul><div class="nav"><span></span><button class="btn gold sm" id="helpClose2">我知道了</button></div></div></div>
 <main>
 <section class="page on" id="p-home"><div class="hero"><div>
  <div class="cap">易 經 ・ 生 涯 諮 詢</div><h1>問一卦，<br>看清生涯的<em>下一步</em></h1>
  <p class="lead">生涯不是算命的決定，而是<b>一面看局勢的鏡子</b>——你現在站在哪個位置、轉機落在哪一層、往下走會遇見什麼。從天、人、地三個角度，把心中的處境畫成一個卦。</p>
- <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn gold" data-go="ask">開始問卦</button><button class="btn ghost" id="how">先看怎麼問</button></div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn gold" data-go="ask">開始問卦</button><button class="btn ghost" id="how">先看怎麼問</button><button class="btn ghost" onclick="document.getElementById('help').classList.add('on')">操作說明</button></div>
  <div class="trio"><div><b>本卦</b><span>現在的處境</span></div><div><b>互卦</b><span>過程的關鍵</span></div><div><b>變卦</b><span>可能的結果</span></div></div>
  <div class="tip" id="howbox" style="display:none;max-width:520px">一次只問一個問題，不要問「會不會、什麼時候」這種複合問題。<br>可以這樣問：「我正面臨工作與家庭失衡，可以怎麼面對？」「如果想轉換工作，目前適合嗎？可以怎麼開始？」</div>
 </div><div class="vis"><div class="glow"></div><svg viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg" class="ring"><circle cx="230.0" cy="230.0" r="208" fill="none" stroke="#2c4563" stroke-opacity=".12"/><circle cx="230.0" cy="230.0" r="148" fill="none" stroke="#2c4563" stroke-opacity=".10"/><g transform="translate(230.0 230.0) rotate(0)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="30" height="5" rx="1"/><rect x="-15" y="-176" width="30" height="5" rx="1"/><rect x="-15" y="-185" width="30" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(0 0 -198)">乾</text></g><g transform="translate(230.0 230.0) rotate(45)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="12" height="5" rx="1"/><rect x="3" y="-167" width="12" height="5" rx="1"/><rect x="-15" y="-176" width="30" height="5" rx="1"/><rect x="-15" y="-185" width="30" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-45 0 -198)">巽</text></g><g transform="translate(230.0 230.0) rotate(90)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="12" height="5" rx="1"/><rect x="3" y="-167" width="12" height="5" rx="1"/><rect x="-15" y="-176" width="30" height="5" rx="1"/><rect x="-15" y="-185" width="12" height="5" rx="1"/><rect x="3" y="-185" width="12" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-90 0 -198)">坎</text></g><g transform="translate(230.0 230.0) rotate(135)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="12" height="5" rx="1"/><rect x="3" y="-167" width="12" height="5" rx="1"/><rect x="-15" y="-176" width="12" height="5" rx="1"/><rect x="3" y="-176" width="12" height="5" rx="1"/><rect x="-15" y="-185" width="30" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-135 0 -198)">艮</text></g><g transform="translate(230.0 230.0) rotate(180)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="12" height="5" rx="1"/><rect x="3" y="-167" width="12" height="5" rx="1"/><rect x="-15" y="-176" width="12" height="5" rx="1"/><rect x="3" y="-176" width="12" height="5" rx="1"/><rect x="-15" y="-185" width="12" height="5" rx="1"/><rect x="3" y="-185" width="12" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-180 0 -198)">坤</text></g><g transform="translate(230.0 230.0) rotate(225)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="30" height="5" rx="1"/><rect x="-15" y="-176" width="12" height="5" rx="1"/><rect x="3" y="-176" width="12" height="5" rx="1"/><rect x="-15" y="-185" width="12" height="5" rx="1"/><rect x="3" y="-185" width="12" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-225 0 -198)">震</text></g><g transform="translate(230.0 230.0) rotate(270)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="30" height="5" rx="1"/><rect x="-15" y="-176" width="12" height="5" rx="1"/><rect x="3" y="-176" width="12" height="5" rx="1"/><rect x="-15" y="-185" width="30" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-270 0 -198)">離</text></g><g transform="translate(230.0 230.0) rotate(315)" fill="#2c4563" fill-opacity="0.55"><rect x="-15" y="-167" width="30" height="5" rx="1"/><rect x="-15" y="-176" width="30" height="5" rx="1"/><rect x="-15" y="-185" width="12" height="5" rx="1"/><rect x="3" y="-185" width="12" height="5" rx="1"/><text x="0" y="-198" text-anchor="middle" font-size="12" fill="#2c4563" fill-opacity=".55" transform="rotate(-315 0 -198)">兌</text></g><circle cx="230.0" cy="230.0" r="104.6" fill="#fff" fill-opacity=".55"/><circle cx="230.0" cy="230.0" r="98.6" fill="#f6f1e6"/><path d="M230.0 131.4 A98.6 98.6 0 0 1 230.0 328.6 A49.3 49.3 0 0 1 230.0 230.0 A49.3 49.3 0 0 0 230.0 131.4Z" fill="#2c4563"/><circle cx="230.0" cy="180.7" r="14.085714285714285" fill="#2c4563"/><circle cx="230.0" cy="279.3" r="14.085714285714285" fill="#d8ad55"/><circle cx="230.0" cy="230.0" r="98.6" fill="none" stroke="#2c4563" stroke-opacity=".25"/></svg><div class="seal">易經人生</div></div></div></section>
@@ -313,7 +417,7 @@ function openCfg(){$('sName').value=CFG.name;document.querySelectorAll('[name=st
  document.querySelectorAll('[name=ai]').forEach(r=>r.checked=r.value===CFG.ai);$('sKey').value=CFG.key;cfgVis();$('modal').classList.add('on')}
 function cfgVis(){const sty=(document.querySelector('[name=sty]:checked')||{}).value,ai=(document.querySelector('[name=ai]:checked')||{}).value;
  $('sCustom').style.display=sty==='自訂'?'block':'none';$('sKey').style.display=$('sKeyTip').style.display=ai==='key'?'block':'none'}
-$('modal').onchange=cfgVis;$('gear').onclick=openCfg;$('sCancel').onclick=()=>$('modal').classList.remove('on');
+$('modal').onchange=cfgVis;$('helpBtn').onclick=()=>$('help').classList.add('on');$('helpClose').onclick=$('helpClose2').onclick=()=>$('help').classList.remove('on');$('help').onclick=e=>{if(e.target.id==='help')$('help').classList.remove('on')};$('gear').onclick=openCfg;$('sCancel').onclick=()=>$('modal').classList.remove('on');
 $('sSave').onclick=()=>{CFG.name=$('sName').value.trim()||'輝哥';CFG.style=(document.querySelector('[name=sty]:checked')||{}).value||'溫暖陪伴';CFG.custom=$('sCustom').value.trim();
  CFG.ai=(document.querySelector('[name=ai]:checked')||{}).value||'claude';CFG.key=$('sKey').value.trim();
  try{localStorage.setItem(SK,JSON.stringify(CFG))}catch(e){}$('modal').classList.remove('on');AIC={};sampleFn=null}
