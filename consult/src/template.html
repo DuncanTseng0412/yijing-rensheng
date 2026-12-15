@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>易經人生．生涯諮詢 原型</title>
+<style>
+:root{--navy:#2c4563;--gold:#c99a3e;--ink:#26323f;--muted:#6b7785;--seal:#b5302a;--line:rgba(44,69,99,.12);--card:rgba(255,255,255,.74)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif;color:var(--ink);min-height:100vh;background:linear-gradient(165deg,#d7e6f1 0%,#e9f1f6 38%,#f5f4ef 78%,#f4efe4 100%);background-attachment:fixed}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 60% 45%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 80% 70% at 60% 45%,#000 30%,transparent 80%);opacity:.5}
+.cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(6px)}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(240,200,110,.55),rgba(240,200,110,.18) 55%,rgba(240,200,110,0));pointer-events:none}
+header{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px clamp(14px,4vw,48px)}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:4px;color:var(--navy);cursor:pointer}
+.seal{writing-mode:vertical-rl;background:var(--seal);color:#fff3ea;font-size:12px;letter-spacing:3px;padding:6px 4px;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);font-weight:bold}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.55);color:var(--muted);border:1px solid rgba(44,69,99,.12)}
+.steps span.done{color:var(--navy);cursor:pointer}.steps span.on{background:var(--navy);color:#fff}
+main{position:relative;z-index:2;padding:0 clamp(14px,5vw,72px) 70px;max-width:1280px;margin:0 auto;overflow-x:clip}
+.page{display:none}.page.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(32px,5vw,58px);line-height:1.25;margin:0 0 16px;color:var(--navy);letter-spacing:2px}
+h1 em{font-style:normal;color:var(--gold);background:linear-gradient(transparent 70%,rgba(226,189,107,.35) 70%)}
+h2{font-size:clamp(22px,3vw,30px);color:var(--navy);margin:0 0 6px;letter-spacing:1px}
+h3{font-size:17px;color:var(--navy);margin:0 0 6px}
+.cap{font-size:13px;letter-spacing:6px;color:var(--gold);margin-bottom:12px}
+.sub{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.8}
+.panel{background:var(--card);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 8px 28px rgba(44,69,99,.08)}
+.btn{font-family:inherit;font-size:16px;border-radius:999px;padding:11px 26px;cursor:pointer;border:1px solid transparent;letter-spacing:2px}
+.btn.gold{background:linear-gradient(180deg,#e0b65d,#c4923a);color:#fff;box-shadow:0 6px 18px rgba(201,154,62,.35)}
+.btn.ghost{background:rgba(255,255,255,.65);border-color:rgba(44,69,99,.3);color:var(--navy)}
+.btn.sm{font-size:14px;padding:7px 16px;letter-spacing:1px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;min-height:calc(100vh - 150px)}
+.lead{font-size:16px;line-height:1.9;color:#3f4b58;max-width:30em;margin:0 0 24px}.lead b{color:var(--navy)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;border-top:1px solid rgba(44,69,99,.18);margin-top:30px}
+.trio div{padding:12px 14px 0 0}.trio div+div{padding-left:14px;border-left:1px solid rgba(44,69,99,.14)}
+.trio b{display:block;color:var(--gold);font-size:17px}.trio span{font-size:13px;color:var(--muted)}
+.vis{position:relative;display:flex;align-items:center;justify-content:center;min-height:440px}
+.vis .glow{width:620px;height:620px;left:50%;top:50%;transform:translate(-50%,-50%)}
+.vis svg{position:relative;width:min(440px,90%);height:auto}.vis .seal{position:absolute;right:6%;bottom:16%;font-size:14px;padding:8px 5px}
+label.f{display:block;font-size:14px;color:var(--navy);margin:12px 0 6px}
+input.t,textarea.t{width:100%;font-family:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid rgba(44,69,99,.2);background:rgba(255,255,255,.85);color:var(--ink)}
+textarea.t{min-height:90px;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid rgba(44,69,99,.2);background:rgba(255,255,255,.8);color:var(--navy);cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tip{font-size:13px;color:#8a6a2a;background:rgba(240,200,110,.16);border-radius:10px;padding:8px 12px;margin-top:10px;line-height:1.7}
+.err{color:#b5302a;font-size:13px;margin-top:6px;min-height:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.layer{margin-bottom:12px}.layer.cur{outline:2px solid rgba(201,154,62,.55)}
+.lh{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.lh b{font-size:18px;color:var(--navy)}.lh span{font-size:12px;color:var(--gold);letter-spacing:2px}
+.lq{font-size:14px;color:#4a5662;margin:0 0 10px;line-height:1.7}
+.seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sea{font-family:inherit;cursor:pointer;border:1px solid rgba(44,69,99,.18);background:rgba(255,255,255,.85);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--navy);font-size:15px}
+.sym{display:flex;flex-direction:column;gap:3px;width:30px}.sym i{display:flex;gap:4px;height:4px}.sym i u{flex:1;background:var(--navy);border-radius:1px}
+.sea small{font-size:11px;color:var(--muted)}
+.sea.on{background:var(--navy);color:#fff;border-color:var(--navy)}.sea.on .sym i u{background:#f3d38e}.sea.on small{color:#c9d5e2}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center}
+.gbox{position:relative;width:min(340px,100%);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.gbox .glow{width:150%;height:150%;left:-25%;top:-25%}.gbox svg.ring{position:absolute;inset:0;width:100%;height:100%}
+.hex{position:relative;display:flex;flex-direction:column;gap:9px;width:42%}
+.hex .row{display:flex;gap:12%;height:12px}.hex .row u{flex:1;background:var(--navy);border-radius:2px}
+.hex .row.empty u{background:rgba(44,69,99,.12)}.hex .row.mv u{background:#b5302a}
+.hex .row.new u{animation:pop .5s}@keyframes pop{from{transform:scaleX(.2);opacity:0}to{transform:none;opacity:1}}
+.gname{font-size:24px;color:var(--navy);margin:8px 0 2px;letter-spacing:3px;text-align:center}
+.gmeta{font-size:13px;color:var(--muted);text-align:center;line-height:1.8}
+/* 解卦區塊 */
+.gua{border-radius:20px;padding:18px;margin-bottom:18px;border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(44,69,99,.08)}
+.gua.ben{background:linear-gradient(150deg,rgba(255,248,232,.9),rgba(247,232,200,.75))}
+.gua.hu{background:linear-gradient(150deg,rgba(236,246,242,.9),rgba(208,230,222,.75))}
+.gua.bian{background:linear-gradient(150deg,rgba(236,242,250,.92),rgba(206,220,240,.78))}
+.ghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.role{font-size:13px;letter-spacing:3px;color:#fff!important;font-weight:bold;background:var(--navy);border-radius:999px;padding:3px 12px}
+.gua.ben .role{background:#8a5c14}.gua.hu .role{background:#2f7064}.gua.bian .role{background:#3d5a8c}
+.ghead b{font-size:24px;color:var(--navy);letter-spacing:2px}.ghead span{font-size:13px;color:var(--muted)}
+.lay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+.card{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(44,69,99,.15)}
+.art{aspect-ratio:3/4;position:relative;display:flex;align-items:center;justify-content:center;padding:18px;color:rgba(30,40,50,.75);font-size:13px;line-height:1.7;text-align:center}
+.art .ph{background:rgba(255,255,255,.55);border-radius:10px;padding:10px}
+.clab{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid rgba(44,69,99,.1)}
+.clab b{font-size:18px;color:var(--navy);letter-spacing:2px}
+.mini{display:flex;flex-direction:column;gap:3px;width:34px}.mini i{display:flex;gap:5px;height:4px}.mini i u{flex:1;background:var(--navy)}.mini i.mv u{background:#b5302a}
+.cq{padding:10px 14px 14px;font-size:15px;color:#7a5a20;background:rgba(240,200,110,.14)}
+.cq small{display:block;font-size:12px;color:var(--muted);letter-spacing:2px}
+.info .blk{margin-bottom:12px}.info .k{font-size:13px;color:var(--gold);letter-spacing:3px;margin-bottom:2px}
+.info .v{font-size:15px;line-height:1.85}.info .o{font-size:13px;color:var(--muted);margin-top:2px}
+.bookw{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.book{background:rgba(255,255,255,.62);border-radius:12px;padding:12px 14px}
+.book h4{margin:0 0 4px;font-size:15px;color:var(--navy)}.book p{margin:0 0 6px;font-size:15px;line-height:1.9}
+.foryou{margin-top:12px;background:rgba(44,69,99,.07);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;padding:12px 14px;font-size:15px;line-height:1.9}
+.foryou .k{font-size:13px;color:var(--navy);letter-spacing:2px;margin-bottom:2px}
+.tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.tabs button{font-family:inherit;font-size:15px;padding:8px 18px;border-radius:999px;border:1px solid rgba(44,69,99,.2);background:rgba(255,255,255,.7);color:var(--navy);cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+/* 覺察 */
+.aw{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px dashed rgba(44,69,99,.15)}
+.aw:first-of-type{border-top:0}
+.aw .pos{font-size:13px;color:var(--navy);text-align:center}
+.aw .pos .ln{display:flex;gap:5px;height:6px;width:40px;margin:4px auto}.aw .pos .ln u{flex:1;background:var(--navy)}
+.aw.mv .pos .ln u{background:#b5302a}
+.qa{font-size:15px;line-height:1.7;margin:0 0 4px}.qa small{color:var(--muted);font-size:12px}
+.tog{font-family:inherit;margin-top:6px;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid rgba(181,48,42,.4);background:#fff;color:#b5302a;cursor:pointer}
+.aw.mv .tog{background:#b5302a;color:#fff}
+.cmp{display:grid;grid-template-columns:1fr 34px 1fr;gap:8px;align-items:stretch;margin:8px 0 4px}
+.cmp .c{background:rgba(255,255,255,.75);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.8}
+.cmp .ar{display:flex;align-items:center;justify-content:center;color:#b5302a;font-size:22px}
+.pill{display:inline-block;font-size:12px;background:#b5302a;color:#fff;border-radius:6px;padding:1px 8px;margin-right:6px}
+.focus{background:rgba(181,48,42,.07);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.8;margin-top:8px}
+.flow{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;gap:6px;align-items:stretch}
+.flow .s{border-radius:14px;padding:14px;font-size:14px;line-height:1.8}
+.flow .s b{display:block;font-size:17px;color:var(--navy);margin:2px 0}
+.flow .a{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px}
+pre.prompt{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.7;background:rgba(255,255,255,.7);border-radius:10px;padding:12px;max-height:220px;overflow:auto}
+.gear{font-family:inherit;font-size:14px;border:1px solid rgba(44,69,99,.25);background:rgba(255,255,255,.7);color:var(--navy);border-radius:999px;padding:5px 12px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(20,30,45,.35);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}.modal .box{background:#f8fafb;border-radius:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(20,30,45,.3)}
+.radio{display:flex;flex-direction:column;gap:6px}.radio label{font-size:15px;display:flex;gap:8px;align-items:flex-start;line-height:1.6;cursor:pointer}
+.why{background:rgba(255,255,255,.6);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px;line-height:1.9}
+.why .k{font-size:13px;color:var(--gold);letter-spacing:3px}
+details.orig{margin-top:14px;background:rgba(255,255,255,.62);border-radius:12px;padding:10px 14px}
+details.orig summary{cursor:pointer;font-size:15px;color:var(--navy);font-weight:bold;padding:4px 0}
+.ot{margin:10px 0;padding-bottom:10px;border-bottom:1px dashed rgba(44,69,99,.15);font-size:15px;line-height:1.85}
+.ot:last-child{border-bottom:0}.ot .h{font-size:13px;color:var(--gold);letter-spacing:2px}.ot .x{color:var(--muted);font-size:13px}.ot b{color:var(--navy)}
+.ot.mv{background:rgba(181,48,42,.06);border-radius:8px;padding:8px 10px;border-bottom:0}.ot.mv .h{color:#b5302a}
+.ai{margin-top:12px;background:rgba(255,255,255,.78);border:1px solid rgba(201,154,62,.45);border-radius:14px;padding:14px 16px}
+.ai .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ai .hd b{color:var(--navy);font-size:16px;letter-spacing:2px}.ai .st{font-size:13px;color:var(--muted)}
+.ai .out{font-size:15px;line-height:1.95;white-space:pre-wrap}
+.ai .out h5{font-size:15px;color:#8a5c14;margin:10px 0 2px}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;min-height:auto}.vis{order:-1;min-height:300px}.vis svg{width:min(300px,78%)}.vis .glow{width:420px;height:420px}
+ .two{grid-template-columns:1fr}.side{position:relative;order:-1}.gbox{width:min(250px,70%)}
+ .lay{grid-template-columns:1fr}.card{max-width:420px;margin:0 auto;width:100%}
+ .flow{grid-template-columns:1fr}.flow .a{transform:rotate(90deg);height:24px}
+}
+@media(max-width:520px){header{padding:12px}.brand span{display:none}.steps span{font-size:12px;padding:4px 9px}.cmp{grid-template-columns:1fr}.cmp .ar{transform:rotate(90deg)}.seasons{gap:5px}}
+</style></head><body>
+<div class="sky"><div class="grid"></div><div class="cloud" style="width:520px;height:220px;left:-120px;top:8%"></div><div class="cloud" style="width:420px;height:160px;right:8%;top:2%;opacity:.8"></div><div class="cloud" style="width:620px;height:240px;left:30%;bottom:6%;opacity:.7"></div></div>
+<header><div class="brand" data-go="home"><div class="seal">易經人生</div><span>易經人生．生涯諮詢</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="steps" id="steps"></div><button class="gear" id="gear">⚙ 設定</button></div></header>
+<div class="modal" id="modal"><div class="box">
+<h2>環境設定</h2><p class="sub">設定只存在這台裝置的瀏覽器裡。</p>
+<label class="f">諮詢師名稱</label><input class="t" id="sName" placeholder="輝哥">
+<label class="f">建議風格</label><div class="radio" id="sStyle">
+<label><input type="radio" name="sty" value="溫暖陪伴">溫暖陪伴：先同理，再慢慢引導</label>
+<label><input type="radio" name="sty" value="務實行動">務實行動：直接點出重點，給具體步驟</label>
+<label><input type="radio" name="sty" value="教練提問">教練提問：多用提問，讓個案自己找答案</label>
+<label><input type="radio" name="sty" value="自訂">自訂</label></div>
+<textarea class="t" id="sCustom" placeholder="例如：口吻像長輩，常用生活比喻，少用術語" style="display:none;margin-top:8px;min-height:70px"></textarea>
+<label class="f">AI 來源</label><div class="radio" id="sAI">
+<label><input type="radio" name="ai" value="claude">在 Claude 裡開啟時，自動使用 Claude（建議）</label>
+<label><input type="radio" name="ai" value="key">使用我自己的 Anthropic API 金鑰（下載版用）</label>
+<label><input type="radio" name="ai" value="none">不使用 AI，只產生提示詞讓我自己複製</label></div>
+<input class="t" id="sKey" type="password" placeholder="sk-ant-…" style="display:none;margin-top:8px">
+<div class="tip" id="sKeyTip" style="display:none">金鑰只存在這台裝置，會直接送到 Anthropic 計費；請勿在公用電腦上使用。</div>
+<div class="nav"><button class="btn ghost sm" id="sCancel">取消</button><button class="btn gold sm" id="sSave">儲存</button></div>
+</div></div>
+<main>
+<section class="page on" id="p-home"><div class="hero"><div>
+ <div class="cap">易 經 ・ 生 涯 諮 詢</div><h1>問一卦，<br>看清生涯的<em>下一步</em></h1>
+ <p class="lead">生涯不是算命的決定，而是<b>一面看局勢的鏡子</b>——你現在站在哪個位置、轉機落在哪一層、往下走會遇見什麼。從天、人、地三個角度，把心中的處境畫成一個卦。</p>
+ <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn gold" data-go="ask">開始問卦</button><button class="btn ghost" id="how">先看怎麼問</button></div>
+ <div class="trio"><div><b>本卦</b><span>現在的處境</span></div><div><b>互卦</b><span>過程的關鍵</span></div><div><b>變卦</b><span>可能的結果</span></div></div>
+ <div class="tip" id="howbox" style="display:none;max-width:520px">一次只問一個問題，不要問「會不會、什麼時候」這種複合問題。<br>可以這樣問：「我正面臨工作與家庭失衡，可以怎麼面對？」「如果想轉換工作，目前適合嗎？可以怎麼開始？」</div>
+</div><div class="vis"><div class="glow"></div>__TAIJI__<div class="seal">易經人生</div></div></div></section>
+
+<section class="page" id="p-ask">
+ <div class="cap">第 一 步 ・ 回 到 當 下</div><h2>先靜下來，想一個問題</h2>
+ <p class="sub">請個案深呼吸、閉上眼睛，腦中只想著「最近最牽掛或待解決的問題」。一次只問一個問題。</p>
+ <div class="panel">
+  <label class="f">個案代號</label><input class="t" id="code" placeholder="A023" style="max-width:220px">
+  <label class="f">問事分類</label><div class="chips" id="cats"></div>
+  <input class="t" id="other" placeholder="請輸入其他類別" style="display:none;margin-top:8px;max-width:320px">
+  <label class="f">個案主述（確認後再按下一步）</label><textarea class="t" id="q" placeholder="如果我想要轉換工作，目前適合嗎？可以怎麼開始？"></textarea>
+  <div class="tip">好的問法：「我正面臨……，可以怎麼面對？」　避免：「我會不會……？什麼時候……？」</div>
+  <div class="err" id="askerr"></div>
+ </div>
+ <div class="nav"><button class="btn ghost sm" data-go="home">返回</button><button class="btn gold" id="toDraw">確認主述，開始畫卦</button></div>
+</section>
+
+<section class="page" id="p-draw"><div class="two"><div>
+ <div class="panel" style="padding:12px 16px"><div class="cap" style="margin:0" id="qtag"></div><div style="font-size:17px;color:var(--navy)" id="qtext"></div></div>
+ <div class="cap">第 二 步 ・ 形 成 符 號</div><h2>把心中的處境，畫成符號</h2>
+ <p class="sub">依「人 → 地 → 天」的順序，各選一個最貼近此刻的季節。</p><div id="layers"></div>
+</div><div class="side"><div class="gbox"><div class="glow"></div>__RING__<div class="hex" id="hex"></div></div>
+ <div class="gname" id="gname">　</div><div class="gmeta" id="gmeta">選完三層，本卦就會出現</div>
+ <div class="err" id="drawerr"></div><button class="btn gold" id="toBen">解本卦</button>
+</div></div></section>
+
+<section class="page" id="p-ben"><div class="cap">本 卦 ・ 現 在 的 處 境</div><div id="benbox"></div>
+ <div class="nav"><button class="btn ghost sm" data-go="draw">重新畫卦</button><button class="btn gold" data-go="aware">下一步：覺察變爻</button></div></section>
+
+<section class="page" id="p-aware"><div class="two"><div>
+ <div class="cap">第 三 步 ・ 覺 察 變 爻</div><h2>哪裡，說中了你此刻的狀態？</h2>
+ <p class="sub">依「人 → 地 → 天」，請個案讀每一爻的覺察提問；說中、有感的，諮詢師點「此爻變動」。可以都不變，也可以全部變。</p><div id="awbox"></div>
+</div><div class="side"><div class="gbox"><div class="glow"></div>__RING__<div class="hex" id="hex2"></div></div>
+ <div class="gname" id="gname2"></div><div class="gmeta" id="gmeta2"></div><button class="btn gold" data-go="read" style="margin-top:12px">解卦</button>
+</div></div></section>
+
+<section class="page" id="p-read"><div class="cap">第 四 步 ・ 解 卦</div>
+ <div class="tabs" id="tabs"><button data-t="ben" class="on">本卦　現在的處境</button><button data-t="hu">互卦　過程的關鍵</button><button data-t="bian">變卦　可能的結果</button></div>
+ <div id="readbox"></div>
+ <div class="nav"><button class="btn ghost sm" data-go="aware">回到覺察</button><button class="btn gold" data-go="sum">總結與行動</button></div></section>
+
+<section class="page" id="p-sum"><div class="cap">第 五 步 ・ 總 結</div><h2>事情的來龍去脈</h2><p class="sub" id="sumq"></p>
+ <div class="flow" id="flow"></div>
+ <div class="panel" style="margin-top:16px"><h3>變爻提醒</h3><div id="sumfocus"></div></div>
+ <div id="sumai"></div>
+ <div class="nav"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="again">同一問題再問</button><button class="btn ghost sm" id="newq">換問題（同一個案）</button></div><button class="btn gold sm" onclick="window.print()">匯出 PDF</button></div></section>
+</main>
+<script>
+const D=__DATA__,G=D.G,A=D.A;
+const TRI={'111':'乾・天','110':'兌・澤','101':'離・火','100':'震・雷','011':'巽・風','010':'坎・水','001':'艮・山','000':'坤・地'};
+const S={春:[1,0,'如嶄新的開始'],夏:[1,1,'最鼎盛、活絡'],秋:[0,1,'接近完成、資源漸耗'],冬:[0,0,'志向難伸，仍懷轉機']};
+const CATS=['工作發展','職場人際','創業與副業','學習進修','家庭關係','婚姻感情','財務規劃','身心平衡','人生方向','其他'];
+const QS={work:{人:'你認為目前自己的職涯或工作發展狀態為何？',地:'你認為目前所待的公司（或所在領域）整體發展狀態為何？',天:'你認為這個產業、大環境的發展狀態為何？'},
+ rel:{人:'你感覺自己在目前職場關係中的狀態是？',地:'你感覺目前你所在意的職場關係，狀態是？',天:'你感覺大環境對於職場關係的支持度或討論熱度是？'},
+ fam:{人:'你覺得自己目前在婚姻、家族或親子關係中，正處於何種狀態？',地:'你覺得目前這段婚姻、家族或親子關係，正處在什麼狀態？',天:'你覺得主流觀點對婚姻、家族或親子關係的支持或討論度是？'},
+ gen:{人:'就你問的問題，你對自己整體狀態的感受為何？（專業、資源、優勢、條件、感受）',地:'就你問的問題，你身處的領域（公司、學校、家庭、關係）狀態為何？',天:'就你問的問題，大環境（產業、經濟、文化、主流價值）的狀態為何？'}};
+const CQ={工作發展:'work',創業與副業:'work',學習進修:'work',財務規劃:'work',人生方向:'gen',職場人際:'rel',家庭關係:'fam',婚姻感情:'fam',身心平衡:'gen',其他:'gen'};
+const LAY=[{k:'人',t:'自己的狀態',pos:[2,3]},{k:'地',t:'所處領域的狀態',pos:[0,1]},{k:'天',t:'整體大環境的狀態',pos:[4,5]}];
+const POS=['初','二','三','四','五','上'],PL=['地','地','人','人','天','天'];
+const PM=['事情的起點、基礎','內在的核心、自己的位置','轉折、過渡的關口','接近外部、承受壓力','主導、核心的位置','終局，或已經過頭'];
+const ITEM=[[3,6],[2,5],[1,4]]; // 卦內 下/中/上 爻 對應卡片題號
+const st={code:'',cat:'',other:'',q:'',sea:{},mv:new Set(),tab:'ben'};
+const $=id=>document.getElementById(id);
+const FLOW=['ask','draw','ben','aware','read','sum'],FN=['問事','畫本卦','本卦處境','覺察變爻','解卦','總結'];
+let reached=0;
+function go(p){const i=FLOW.indexOf(p);if(i>reached)reached=i;
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+ $('steps').innerHTML=p==='home'?'':FN.map((n,j)=>'<span class="'+(j===i?'on':j<=reached?'done':'')+'" data-step="'+FLOW[j]+'">'+(j+1)+' '+n+'</span>').join('');
+ if(p==='draw')drawPage();if(p==='ben')benPage();if(p==='aware')awPage();if(p==='read')readPage();if(p==='sum')sumPage();scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);const s=e.target.closest('[data-step]');if(s&&s.classList.contains('done'))go(s.dataset.step)});
+$('how').onclick=()=>{$('howbox').style.display=$('howbox').style.display==='none'?'block':'none'};
+$('cats').innerHTML=CATS.map(c=>'<button class="chip" data-c="'+c+'">'+c+'</button>').join('');
+$('cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.cat=b.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));$('other').style.display=st.cat==='其他'?'block':'none';$('askerr').textContent=''};
+['code','other','q'].forEach(k=>$(k).oninput=()=>{$('askerr').textContent=''});
+$('toDraw').onclick=()=>{AIC={};st.code=$('code').value.trim();st.other=$('other').value.trim();st.q=$('q').value.trim();
+ if(!st.cat)return $('askerr').textContent='請先選一個問事分類';if(st.cat==='其他'&&!st.other)return $('askerr').textContent='請輸入其他類別';
+ if(!st.q)return $('askerr').textContent='請先寫下個案主述';go('draw')};
+const catName=()=>st.cat==='其他'?st.other:st.cat;
+function lines(){const l=Array(6).fill(null);LAY.forEach(x=>{if(st.sea[x.k]){const s=S[st.sea[x.k]];l[x.pos[0]]=s[0];l[x.pos[1]]=s[1]}});return l}
+const ben=()=>lines().join('');const bian=()=>ben().split('').map((c,i)=>st.mv.has(i)?(c=='1'?'0':'1'):c).join('');
+const hu=p=>p.slice(1,4)+p.slice(2,5);
+function sym(a){return '<span class="sym">'+[a[1],a[0]].map(v=>'<i>'+(v?'<u></u>':'<u></u><u></u>')+'</i>').join('')+'</span>'}
+function hexHTML(l,mv,nk){let h='';for(let i=5;i>=0;i--){const v=l[i];h+='<div class="row'+(v===null?' empty':'')+(mv&&mv.has(i)?' mv':'')+(nk&&nk===PL[i]?' new':'')+'">'+((v===null||v===1||v==='1')?'<u></u>':'<u></u><u></u>')+'</div>'}return h}
+function drawPage(){$('qtag').textContent=(st.code||'個案')+' ・ '+catName();$('qtext').textContent=st.q;
+ const qs=QS[CQ[st.cat]||'gen'];
+ $('layers').innerHTML=LAY.map((l,i)=>'<div class="panel layer" data-k="'+l.k+'"><div class="lh"><b>'+(i+1)+'．'+l.k+'</b><span>'+l.t+'</span></div><p class="lq">'+qs[l.k]+'</p><div class="seasons">'+Object.keys(S).map(s=>'<button class="sea" data-s="'+s+'">'+sym(S[s])+'<span>'+s+'</span><small>'+S[s][2]+'</small></button>').join('')+'</div></div>').join('');
+ renderDraw()}
+$('layers').onclick=e=>{const b=e.target.closest('.sea');if(!b)return;const k=b.closest('.layer').dataset.k;const nw=!st.sea[k];st.sea[k]=b.dataset.s;st.mv.clear();AIC={};$('drawerr').textContent='';renderDraw(nw?k:null)};
+function renderDraw(nk){document.querySelectorAll('.layer').forEach(d=>d.querySelectorAll('.sea').forEach(b=>b.classList.toggle('on',st.sea[d.dataset.k]===b.dataset.s)));
+ const nx=LAY.find(l=>!st.sea[l.k]);document.querySelectorAll('.layer').forEach(d=>d.classList.toggle('cur',!!nx&&d.dataset.k===nx.k));
+ const l=lines();$('hex').innerHTML=hexHTML(l,null,nk);
+ if(l.every(v=>v!==null)){const p=l.join(''),g=G[p];$('gname').textContent=g.n+' '+g.name;$('gmeta').innerHTML='上卦 '+g.up+'　下卦 '+g.lo+'<br>互卦 '+G[hu(p)].n+' '+G[hu(p)].name}
+ else{$('gname').textContent='　';$('gmeta').textContent='還差 '+l.filter(v=>v===null).length/2+' 層'}}
+$('toBen').onclick=()=>{if(lines().some(v=>v===null))return $('drawerr').textContent='三層都選完才能解卦';go('ben')};
+function mini(p,mv){return '<span class="mini">'+[5,4,3,2,1,0].map(i=>'<i'+(mv&&mv.has(i)?' class="mv"':'')+'>'+(p[i]=='1'?'<u></u>':'<u></u><u></u>')+'</i>').join('')+'</span>'}
+function cardHTML(p,mv){const g=G[p];return '<div class="card"><div class="art" style="background:linear-gradient(165deg,'+g.c1+','+g.c2+')"><div class="ph">插畫卡（待放入）<br>'+g.img+'</div></div><div class="clab"><b>'+g.n+'　'+g.name+'</b>'+mini(p,mv)+'</div><div class="cq"><small>覺察提問</small>'+g.ask+'</div></div>'}
+function foryou(role,p){const g=Object.assign({},G[p]);g.core=g.core.replace(/[。．]$/,'');const q='「'+st.q+'」';
+ if(role==='ben')return '就你問的'+q+'來看，你現在的處境是：'+g.core+'。這一卦提醒你：'+g.zj;
+ if(role==='hu')return '從現在走到結果的過程中，'+q+'的關鍵在於：'+g.core+'。過程中可以這樣做：'+g.zj;
+ return '如果順著你覺察到的轉變走下去，'+q+'可能會走向：'+g.core+'。到那時要記得：'+g.zj}
+function guaHTML(role,p,mv){const g=G[p],R={ben:'本卦',hu:'互卦',bian:'變卦'},RD={ben:'現在的處境',hu:'過程的關鍵',bian:'可能的結果'};
+ return '<div class="gua '+role+'"><div class="ghead"><span class="role">'+R[role]+'・'+RD[role]+'</span><b>'+g.n+'　'+g.name+'</b><span>上卦 '+g.up+'　下卦 '+g.lo+'　｜　'+g.theme+'</span></div>'+
+ '<div class="lay">'+cardHTML(p,mv)+'<div class="info">'+
+ '<div class="blk"><div class="k">卦意</div><div class="v">'+g.yi+'</div></div>'+
+ '<div class="blk"><div class="k">處境</div><div class="v">'+g.core+'</div></div>'+
+ '<div class="blk"><div class="k">轉機</div><div class="v">'+g.zj+'</div></div>'+
+ '<div class="blk"><div class="k">卦辭</div><div class="v">'+g.bh+'</div><div class="o">原文：'+g.gua+'</div></div>'+
+ '<div class="blk"><div class="k">卦象的啟示</div><div class="v">'+g.pl+'</div><div class="o">原文：'+g.dx.replace('《象》曰：','')+'</div></div>'+
+ '</div></div>'+(role==='ben'?whyHTML(p):'')+aiBox(role)+origHTML(p,role==='hu'?null:mv)+
+ '<div class="bookw"><div class="book"><h4>狀態處境　<small style="color:var(--muted);font-weight:normal">'+g.bt+'</small></h4>'+g.st.map(x=>'<p>'+x+'</p>').join('')+'</div><div class="book"><h4>處事特質</h4>'+g.tr.map(x=>'<p>'+x+'</p>').join('')+'</div><div class="book"><h4>行動建議</h4>'+g.ac.map(x=>'<p>'+x+'</p>').join('')+'</div></div></div>'}
+function benPage(){$('benbox').innerHTML=guaHTML('ben',ben());runAI('ben')}
+function awPage(){const p=ben();let h='';
+ LAY.forEach((l,li)=>{h+='<div class="panel"><div class="lh"><b>'+(li+1)+'．'+l.k+'</b><span>'+l.t+'</span></div>';
+  [l.pos[1],l.pos[0]].forEach(i=>{const tri=i<3?p.slice(0,3):p.slice(3),w=i%3,card=A[tri],items=ITEM[w];
+   h+='<div class="aw'+(st.mv.has(i)?' mv':'')+'" data-i="'+i+'"><div class="pos">'+POS[i]+'爻<div class="ln">'+(p[i]=='1'?'<u></u>':'<u></u><u></u>')+'</div></div><div>'+
+   items.map(n=>'<p class="qa">'+card.items[n]+'<br><small>'+(i<3?'下卦':'上卦')+' '+card.name+' 卡・第 '+n+' 題</small></p>').join('')+
+   '<button class="tog">'+(st.mv.has(i)?'此爻變動 ✓':'此爻變動')+'</button></div></div>'});h+='</div>'});
+ $('awbox').innerHTML=h;renderAw()}
+$('awbox').onclick=e=>{const b=e.target.closest('.tog');if(!b)return;const i=+b.closest('.aw').dataset.i;st.mv.has(i)?st.mv.delete(i):st.mv.add(i);delete AIC.bian;delete AIC.sum;delete AIC.ben;awPage()};
+function renderAw(){const p=ben(),q=bian();$('hex2').innerHTML=hexHTML(p.split(''),st.mv);
+ $('gname2').textContent=G[p].n+' '+G[p].name;$('gmeta2').innerHTML=st.mv.size?'變爻 '+[...st.mv].sort().map(i=>POS[i]).join('、')+'<br>→ 變卦 '+G[q].n+' '+G[q].name:'尚未點選變爻（可以不變）'}
+function focusText(){const n=st.mv.size,ix=[...st.mv].sort(),p=ben(),q=bian();
+ const F=['沒有變爻：處境穩定，以本卦為主，重點是如何在現況中做好。','一爻變：以本卦'+(ix[0]!==undefined?POS[ix[0]]:'')+'爻為主，它就是轉折點。','兩爻變：兩爻都看，以上面的'+(ix[1]!==undefined?POS[ix[1]]:'')+'爻為主。','三爻變：本卦與變卦並看，正處在轉換期。','四爻變：以變卦中沒有變的兩爻為主，下面那一爻優先。','五爻變：以變卦中唯一沒變的那一爻為主。','六爻全變：以變卦卦辭為主'+(p==='111111'?'，乾卦讀「用九」':p==='000000'?'，坤卦讀「用六」':'')+'。'];
+ return F[n]}
+function cmpHTML(){const p=ben(),q=bian();if(!st.mv.size)return '';
+ return '<div class="panel"><h3>變爻前後對照</h3><div class="focus">解讀重點：'+focusText()+'</div>'+[...st.mv].sort().map(i=>{const a=G[p].yao[i],b=G[q].yao[i],up=p[i]=='1';
+ return '<div style="margin-top:14px"><span class="pill">'+POS[i]+'爻・'+PL[i]+'層</span><span style="font-size:14px;color:var(--muted)">這個位置代表：'+PM[i]+'</span>'+
+ '<div class="cmp"><div class="c"><small style="color:var(--muted)">原先・本卦 '+G[p].name+'</small><br><b>'+a[0]+'　'+a[1]+'</b><br>'+a[2]+'</div><div class="ar">→</div><div class="c"><small style="color:var(--muted)">轉為・變卦 '+G[q].name+'</small><br><b>'+b[0]+'　'+b[1]+'</b><br>'+b[2]+'</div></div>'+
+ '<div style="font-size:14px;line-height:1.8"><b style="color:var(--navy)">這個轉變在說什麼：</b>'+(up?'由陽轉陰——從主動、外放，轉為收斂、等待；':'由陰轉陽——從蓄積、等待，轉為可以行動；')+'落在「'+PL[i]+'」層，代表'+({天:'需要順應大環境的變化，而不是硬扭轉。',人:'改變的關鍵在你自己的狀態與選擇。',地:'改變發生在你所處的領域、組織或關係裡。'})[PL[i]]+'<br><b style="color:var(--navy)">給個案的提醒：</b>'+(a[4]||a[3])+'</div></div>'}).join('')+'</div>'}
+function readPage(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===st.tab));
+ const p=ben();let h='';
+ if(st.tab==='ben')h=guaHTML('ben',p,st.mv);
+ if(st.tab==='hu')h=guaHTML('hu',hu(p));
+ if(st.tab==='bian')h=st.mv.size?cmpHTML()+guaHTML('bian',bian(),st.mv):'<div class="panel">這次沒有變爻，處境相對穩定，請以本卦與互卦為主。如需看結果，可回到「覺察變爻」再確認。</div>';
+ $('readbox').innerHTML=h;if(st.tab!=='bian'||st.mv.size)runAI(st.tab)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.t;readPage()};
+function sumPage(){const p=ben(),h=hu(p),q=bian();$('sumq').textContent=(st.code||'個案')+'・'+catName()+'：'+st.q;
+ const S3=[['ben','現在',p],['hu','過程',h]];if(st.mv.size)S3.push(['bian','結果',q]);
+ const bg={ben:'linear-gradient(150deg,#fff8e8,#f4e2bd)',hu:'linear-gradient(150deg,#eef7f3,#d2e7df)',bian:'linear-gradient(150deg,#eef3fb,#d3e0f2)'};
+ $('flow').style.gridTemplateColumns=st.mv.size?'':'1fr 30px 1fr';
+ $('flow').innerHTML=S3.map((s,i)=>(i?'<div class="a">→</div>':'')+'<div class="s" style="background:'+bg[s[0]]+'"><small style="color:var(--muted);letter-spacing:2px">'+s[1]+'</small><b>'+G[s[2]].n+' '+G[s[2]].name+'</b>'+G[s[2]].core+'</div>').join('');
+ $('sumfocus').innerHTML=st.mv.size?focusText()+'<br>變動位置：'+[...st.mv].sort().map(i=>POS[i]+'爻（'+PL[i]+'層，'+PM[i]+'）').join('、'):'這次沒有變爻：處境穩定，重點是在現況中做好。';
+ $('sumai').innerHTML=aiBox('sum');runAI('sum')}
+$('again').onclick=()=>{AIC={};st.sea={};st.mv.clear();st.tab='ben';reached=1;go('draw')};
+$('newq').onclick=()=>{AIC={};st.sea={};st.mv.clear();st.tab='ben';st.q='';$('q').value='';reached=0;go('ask')};
+
+/* ---------- 設定 ---------- */
+const SK='yjrs-settings';let CFG={name:'輝哥',style:'溫暖陪伴',custom:'',ai:'claude',key:''};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+function openCfg(){$('sName').value=CFG.name;document.querySelectorAll('[name=sty]').forEach(r=>r.checked=r.value===CFG.style);$('sCustom').value=CFG.custom;
+ document.querySelectorAll('[name=ai]').forEach(r=>r.checked=r.value===CFG.ai);$('sKey').value=CFG.key;cfgVis();$('modal').classList.add('on')}
+function cfgVis(){const sty=(document.querySelector('[name=sty]:checked')||{}).value,ai=(document.querySelector('[name=ai]:checked')||{}).value;
+ $('sCustom').style.display=sty==='自訂'?'block':'none';$('sKey').style.display=$('sKeyTip').style.display=ai==='key'?'block':'none'}
+$('modal').onchange=cfgVis;$('gear').onclick=openCfg;$('sCancel').onclick=()=>$('modal').classList.remove('on');
+$('sSave').onclick=()=>{CFG.name=$('sName').value.trim()||'輝哥';CFG.style=(document.querySelector('[name=sty]:checked')||{}).value||'溫暖陪伴';CFG.custom=$('sCustom').value.trim();
+ CFG.ai=(document.querySelector('[name=ai]:checked')||{}).value||'claude';CFG.key=$('sKey').value.trim();
+ try{localStorage.setItem(SK,JSON.stringify(CFG))}catch(e){}$('modal').classList.remove('on');AIC={};sampleFn=null}
+const styleText=()=>CFG.style==='自訂'?(CFG.custom||'溫暖、白話'):({溫暖陪伴:'溫暖陪伴：先同理個案的感受，再慢慢引導',務實行動:'務實行動：直接點出重點，給具體可做的步驟',教練提問:'教練提問：多用開放式提問，引導個案自己找到答案'})[CFG.style];
+/* ---------- 為什麼是這一卦 ---------- */
+function whyHTML(p){const g=G[p],lo=p.slice(0,3),up=p.slice(3);
+ return '<div class="why"><div class="k">為什麼是這一卦</div>'+LAY.map(l=>'「'+l.k+'」（'+l.t+'）選了<b>'+st.sea[l.k]+'</b>——'+S[st.sea[l.k]][2]).join('；')+'。<br>'+
+ '地與人的下半組成下卦<b>'+TRI[lo]+'</b>，人的上半與天組成上卦<b>'+TRI[up]+'</b>，所以得到 <b>'+g.n+' '+g.name+'</b>：'+(TRI[up].split('・')[1])+'在上、'+(TRI[lo].split('・')[1])+'在下。</div>'}
+/* ---------- 原文 ---------- */
+function origHTML(p,mv){const g=G[p];let h='<details class="orig" open><summary>易經原文與白話（卦辭・彖傳・大象・六爻）</summary>';
+ h+='<div class="ot"><div class="h">卦辭</div><b>'+g.gua+'</b><br>'+g.bh+'</div>';
+ h+='<div class="ot"><div class="h">彖傳</div>'+g.tuan.replace('《彖》曰：','')+'</div>';
+ h+='<div class="ot"><div class="h">大象・卦象的啟示</div><b>'+g.dx.replace('《象》曰：','')+'</b><br>'+g.pl+'</div>';
+ for(let i=0;i<6;i++){const y=g.yao[i],m=mv&&mv.has(i);h+='<div class="ot'+(m?' mv':'')+'"><div class="h">'+y[0]+'・'+PL[i]+'層'+(m?'・本次變爻':'')+'</div><b>'+y[1]+'</b><br><span class="x">'+y[2]+'</span><br>'+y[3]+(y[4]?'<br><span class="x">提醒：'+y[4]+'</span>':'')+'</div>'}
+ if(g.yong&&mv&&mv.size===6)h+='<div class="ot mv"><div class="h">'+g.yong[0]+'</div><b>'+g.yong[1]+'</b><br>'+g.yong[3]+'</div>';
+ return h+'</details>'}
+/* ---------- AI ---------- */
+let sampleFn=null,AIC={};const busy={};
+const OFFLINE=typeof claude==='undefined';
+function aiBox(k){const t={ben:CFG.name+'解讀・本卦',hu:CFG.name+'解讀・互卦',bian:CFG.name+'解讀・變卦',sum:CFG.name+'建議・總結'}[k];
+ return '<div class="ai" id="ai-'+k+'"><div class="hd"><b>'+t+'</b><span><span class="st" id="ais-'+k+'"></span> <button class="btn ghost sm" onclick="runAI(\''+k+'\',true)">重新產生</button></span></div><div class="out" id="aio-'+k+'">'+(AIC[k]?fmt(AIC[k]):'')+'</div></div>'}
+function fmt(t){return t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]).replace(/【(.+?)】/g,'<h5>$1</h5>').replace(/\n{2,}/g,'\n')}
+function guaFacts(p,label,mv){const g=G[p];let t=label+'：'+g.n+' '+g.name+'（上'+g.up+'，下'+g.lo+'）\n卦辭：'+g.gua+'\n彖傳：'+g.tuan+'\n大象：'+g.dx+'\n書中處境標題：'+g.bt+'\n';
+ g.yao.forEach((y,i)=>{t+=y[0]+(mv&&mv.has(i)?'【變爻】':'')+'：'+y[1]+'（白話：'+y[3]+'）\n'});return t}
+function ctx(){return '問事分類：'+catName()+'\n個案主述：'+st.q+'\n天人地：'+LAY.map(l=>l.k+'＝'+st.sea[l.k]).join('、')+'\n'}
+function promptFor(k){const p=ben(),h=hu(p),q=bian(),mvs=[...st.mv].sort();
+ const head='你是「'+CFG.name+'」，一位結合《易經》與生涯諮詢的資深顧問。你的讀者是正在諮詢現場的諮詢師，目的是協助他解讀，不是替個案算命。請用繁體中文、白話、不要宿命論斷言，依下列風格：'+styleText()+'。\n\n'+ctx();
+ const mvt=mvs.length?'變爻：'+mvs.map(i=>POS[i]+'爻（'+PL[i]+'層）').join('、')+'；解讀重點：'+focusText()+'\n':'本次沒有變爻。\n';
+ if(k==='ben')return head+'\n'+guaFacts(p,'本卦',st.mv)+'\n請解讀「本卦＝個案現在的處境」，約 350 字，依序用以下標題：\n【這一卦在說什麼】從卦辭、彖傳、大象的原文意思講起，用白話說明。\n【對照個案的處境】把卦意對應到個案的主述與天人地的選擇，說明為什麼此刻會是這個狀態。\n【爻辭的提醒】挑 1～2 個最貼近個案的爻（如有變爻以變爻為主），引原文再說白話。\n【可以問個案】給諮詢師 2 個追問。';
+ if(k==='hu')return head+'\n'+guaFacts(h,'互卦（由本卦二到五爻組成，代表過程）',null)+'\n本卦是 '+G[p].name+'。請解讀「互卦＝從現在走到結果的過程中，會遇到的關鍵」，約 300 字，標題：\n【過程中的關鍵】\n【原文怎麼說】引卦辭或大象，配白話\n【對照個案】\n【可以問個案】2 個追問。';
+ if(k==='bian')return head+'\n'+guaFacts(p,'本卦',st.mv)+'\n'+guaFacts(q,'變卦',st.mv)+'\n'+mvt+'請解讀「變卦＝順著這次覺察到的轉變，可能走向的結果」，約 400 字，標題：\n【變爻的轉折】逐一說明每個變爻：本卦爻辭原文與白話 → 變卦同位爻辭原文與白話 → 這個轉變對個案代表什麼。\n【可能的結果】\n【要留意的地方】\n【可以問個案】2 個追問。';
+ return head+'\n'+guaFacts(p,'本卦',st.mv)+'\n'+guaFacts(h,'互卦',null)+(mvs.length?'\n'+guaFacts(q,'變卦',st.mv):'')+'\n'+mvt+'請寫給諮詢師的總結建議，約 500 字，標題：\n【因果脈絡】用「現在（本卦）→ 過程（互卦）→ 結果（變卦）」說清楚事情的演變，引用關鍵原文。\n【解讀重點】給諮詢師的 3 個重點，說明這次諮詢該聚焦在哪裡。\n【建議追問】3 個開放式問題。\n【行動建議】3 個個案本週就能做的具體行動（符合 SMART）。'}
+async function getAI(){if(CFG.ai==='none')return null;
+ if(CFG.ai==='key'){if(!CFG.key)return null;return async(prompt,o)=>{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':CFG.key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:2000,messages:[{role:'user',content:prompt}]})});
+  if(!r.ok)throw {code:'http_'+r.status};const j=await r.json();return {text:j.content.map(c=>c.text||'').join('')}}}
+ if(OFFLINE)return null;if(sampleFn===null){try{sampleFn=await claude.use('sample')}catch(e){sampleFn=false}}return sampleFn||null}
+async function runAI(k,force){const out=$('aio-'+k),sts=$('ais-'+k);if(!out)return;if(AIC[k]&&!force){out.innerHTML=fmt(AIC[k]);return}if(busy[k])return;
+ const sig=k+JSON.stringify(st.sea)+[...st.mv].join()+st.q;
+ const fn=await getAI();
+ if(!fn){sts.textContent='';out.innerHTML='<span class="st">'+(CFG.ai==='key'?'請先到「⚙ 設定」填入 API 金鑰。':CFG.ai==='none'?'目前設定為不使用 AI。':'這個視窗無法直接使用 AI（下載版請到「⚙ 設定」填金鑰）。')+'複製下面的提示詞，貼到 Claude 或 ChatGPT 也可以得到同樣的解讀：</span><pre class="prompt">'+fmt(promptFor(k))+'</pre><button class="btn ghost sm" onclick="navigator.clipboard.writeText(promptFor(\''+k+'\'));this.textContent=\'已複製\'">複製提示詞</button>';return}
+ busy[k]=true;sts.textContent='撰寫中…';out.textContent='';
+ try{const r=await fn(promptFor(k),{modelTier:'default',cache:false,onText:({text})=>{if($('aio-'+k))$('aio-'+k).innerHTML=fmt(text)}});
+  AIC[k]=r.text;if($('aio-'+k))$('aio-'+k).innerHTML=fmt(r.text);if($('ais-'+k))$('ais-'+k).textContent=r.truncated?'內容過長被截斷，可重新產生':''}
+ catch(e){if($('ais-'+k))$('ais-'+k).textContent=e&&e.code==='not_granted'?'沒有取得同意，無法產生。':e&&e.code==='rate_limited'?'使用太頻繁，請稍候再試。':e&&e.code==='http_401'?'金鑰無效，請到設定檢查。':'產生失敗，請按「重新產生」。'}
+ busy[k]=false}
+
+const U=new URLSearchParams(location.search);if(U.get('demo')){st.code='A023';st.cat='工作發展';st.q='如果我想要轉換工作，目前適合嗎？可以怎麼開始？';st.sea={人:'冬',地:'春',天:'夏'};st.mv=new Set([0,3]);reached=5;go(U.get('demo'))}
+</script></body></html>
