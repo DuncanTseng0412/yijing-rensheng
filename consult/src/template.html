@@ -325,7 +325,7 @@ function whyHTML(p){const g=G[p],lo=p.slice(0,3),up=p.slice(3);
 /* ---------- 原文 ---------- */
 function origHTML(p,mv){const g=G[p];let h='<details class="orig" open><summary>易經原文與白話（卦辭・彖傳・大象・六爻）</summary>';
  h+='<div class="ot"><div class="h">卦辭</div><b>'+g.gua+'</b><br>'+g.bh+'</div>';
- h+='<div class="ot"><div class="h">彖傳</div>'+g.tuan.replace('《彖》曰：','')+'</div>';
+ h+='<div class="ot"><div class="h">彖傳</div><b>'+g.tuan.replace('《彖》曰：','')+'</b><br><span class="x">'+CFG.name+'的解讀</span><br>'+g.tbh+'</div>';
  h+='<div class="ot"><div class="h">大象・卦象的啟示</div><b>'+g.dx.replace('《象》曰：','')+'</b><br>'+g.pl+'</div>';
  for(let i=0;i<6;i++){const y=g.yao[i],m=mv&&mv.has(i);h+='<div class="ot'+(m?' mv':'')+'"><div class="h">'+y[0]+'・'+PL[i]+'層'+(m?'・本次變爻':'')+'</div><b>'+y[1]+'</b><br><span class="x">'+y[2]+'</span><br>'+y[3]+(y[4]?'<br><span class="x">提醒：'+y[4]+'</span>':'')+'</div>'}
  if(g.yong&&mv&&mv.size===6)h+='<div class="ot mv"><div class="h">'+g.yong[0]+'</div><b>'+g.yong[1]+'</b><br>'+g.yong[3]+'</div>';
@@ -336,7 +336,7 @@ const OFFLINE=typeof claude==='undefined';
 function aiBox(k){const t={ben:CFG.name+'解讀・本卦',hu:CFG.name+'解讀・互卦',bian:CFG.name+'解讀・變卦',sum:CFG.name+'建議・總結'}[k];
  return '<div class="ai" id="ai-'+k+'"><div class="hd"><b>'+t+'</b><span><span class="st" id="ais-'+k+'"></span> <button class="btn ghost sm" onclick="runAI(\''+k+'\',true)">重新產生</button></span></div><div class="out" id="aio-'+k+'">'+(AIC[k]?fmt(AIC[k]):'')+'</div></div>'}
 function fmt(t){return t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]).replace(/【(.+?)】/g,'<h5>$1</h5>').replace(/\n{2,}/g,'\n')}
-function guaFacts(p,label,mv){const g=G[p];let t=label+'：'+g.n+' '+g.name+'（上'+g.up+'，下'+g.lo+'）\n卦辭：'+g.gua+'\n彖傳：'+g.tuan+'\n大象：'+g.dx+'\n書中處境標題：'+g.bt+'\n';
+function guaFacts(p,label,mv){const g=G[p];let t=label+'：'+g.n+' '+g.name+'（上'+g.up+'，下'+g.lo+'）\n卦辭：'+g.gua+'\n彖傳：'+g.tuan+'\n彖傳解讀（參考）：'+g.tbh+'\n大象：'+g.dx+'\n書中處境標題：'+g.bt+'\n';
  g.yao.forEach((y,i)=>{t+=y[0]+(mv&&mv.has(i)?'【變爻】':'')+'：'+y[1]+'（白話：'+y[3]+'）\n'});return t}
 function ctx(){return '問事分類：'+catName()+'\n個案主述：'+st.q+'\n天人地：'+LAY.map(l=>l.k+'＝'+st.sea[l.k]).join('、')+'\n'}
 function promptFor(k){const p=ben(),h=hu(p),q=bian(),mvs=[...st.mv].sort();
