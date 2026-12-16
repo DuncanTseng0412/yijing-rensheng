@@ -102,7 +102,7 @@ async function viaLocal(tool, prompt) {
 }
 
 // 所有 AI 共用的輸出規則與整理：直接給結果，不要開場白，不用 Markdown 符號
-const RULES = "\n\n【輸出格式規則】直接從第一個【標題】開始寫，不要任何開場白、前言或「以下是……」之類的說明，也不要結尾客套話。標題只用【】，不要使用 **、#、* 等 Markdown 符號。不要複述個案點選的句子，也不要解釋為什麼會打中，直接寫出結果。";
+const RULES = "\n\n【輸出格式規則】直接從第一個【標題】開始寫，不要任何開場白、前言或「以下是……」之類的說明，也不要結尾客套話。標題只用【】，不要使用 **、#、* 等 Markdown 符號。不要逐字複述訪談摘要，直接寫出結果。";
 function clean(t) {
   let s = String(t || "").replace(/\r/g, "");
   s = s.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+(?=【)/gm, "");
@@ -111,6 +111,8 @@ function clean(t) {
   return s.trim();
 }
 export async function interpret(prompt) {
+  // 結構化輸出（逐爻診斷）不加文字規則、不做整理，交給呼叫端驗證 JSON
+  if (String(prompt).startsWith("〔輸出格式：JSON〕")) return { text: String((await interpretRaw(prompt)).text || "") };
   const r = await interpretRaw(prompt + RULES);
   return { text: clean(r.text) };
 }

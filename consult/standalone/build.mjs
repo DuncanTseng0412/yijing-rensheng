@@ -13,9 +13,6 @@ const MUSE = path.join(HERE, "..", "muse", "client", "src");
 const DIST = path.join(HERE, "dist");
 
 const PATCHES = [
-  // 報告「轉動的位置」只留位置，不列點選的句子（網頁版與文字版）
-  [`esc(m.mv)+(m.hit?'<br>'+esc(m.hit).replace(/\\n/g,'<br>'):'')+'</td></tr></table>'`, `esc(m.mv)+'</td></tr></table>'`],
-  [`'\\n轉動的位置：'+m.mv+'\\n'+(m.hit?m.hit+'\\n':'')`, `'\\n轉動的位置：'+m.mv+'\\n'`],
   // 1. 段落解讀：沒有接上 AI 時不重試，直接說明怎麼接上
   [
     "catch(e){if(!force){setTimeout(()=>runAI(k,true,idk),1500);return}",
@@ -40,11 +37,6 @@ const PATCHES = [
   [
     "(sec.ai?CFG.name+'陪你看：\\n'+sec.ai+'\\n':'')",
     "(sec.ai?CFG.name+'陪你看：\\n'+sec.ai.replace(/【諮詢師建議】/g,'【'+CFG.name+'建議】')+'\\n':'')",
-  ],
-  // 6. 變卦段：依點選的句子直接寫結果，不複述原句、不解釋為什麼打中
-  [
-    "先引用覺察時打中個案的那一句（個案親自點選的原句），說明它為什麼會打中；再接本卦爻辭原文與白話",
-    "依覺察時個案點選的句子直接寫出結果，不要複述點選的原句，也不要解釋為什麼會打中；依序寫本卦爻辭原文與白話",
   ],
   // 7. 繼續追問：比照天賦的回應方式——直接回應 → 卦象依據 → 機會／留意 → 第一步 → 依時序的準備（本卦→互卦→變卦）
   [
@@ -75,21 +67,6 @@ const PATCHES = [
   [
     "'】'+g.n+' '+g.name+'\\n這一卦的意思：'",
     "'】'+g.n+' '+g.name+'\\n'+(window.YJ_REPORT_TEXT?window.YJ_REPORT_TEXT(AIC.report,sec.expert):'')+'這一卦的意思：'",
-  ],
-  // 13. 共用的覺察句子說明：扣著意思談，但不要複述原句、不要解釋為什麼會打中
-  [
-    "解讀時請引用並扣著它談，不要泛泛而談",
-    "解讀時扣著它的意思談，但不要複述原句、不要解釋為什麼會打中，也不要泛泛而談",
-  ],
-  // 14. 背景摘要（諮詢師選填）：一起交給 AI 參考
-  [
-    "return '問事分類：'+catName()+'\\n個案主述：'+st.q+",
-    "return '問事分類：'+catName()+'\\n個案主述：'+st.q+(window.YJ_BG&&window.YJ_BG()?'\\n背景摘要（諮詢師補充；請納入解讀與建議，但不要逐字複述）：'+window.YJ_BG():'')+",
-  ],
-  // 15. 背景摘要改變時，解讀要重新產生
-  [
-    "function aiSig(k){return [k,catName(),st.q,",
-    "function aiSig(k){return [k,catName(),st.q,(window.YJ_BG?window.YJ_BG():''),",
   ],
   // 16. 我的準備：對齊新的追問段落名稱
   [
