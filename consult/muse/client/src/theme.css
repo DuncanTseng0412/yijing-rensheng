@@ -976,3 +976,12 @@ label.f.big{font-size:19px;font-family:"Noto Serif TC",serif;letter-spacing:1px;
 .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:720px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .smwrap{padding:16px 18px}
+
+/* 1.1：個案展示模式、隱私提示、揭示變卦 */
+body.yj-client .aisec[data-h*="諮詢師建議"],body.yj-client .aisec[data-h*="可以問個案"],body.yj-client .aisec[data-h*="追問"],
+body.yj-client .yj-bg,body.yj-client .dxlead,body.yj-client .dxfix,body.yj-client .awdone .stagehint{display:none!important}
+body.yj-client::before{content:"個案展示中";position:fixed;right:12px;top:6px;z-index:60;background:rgba(44,69,99,.9);color:#fff;font-size:13px;padding:4px 14px;border-radius:999px;pointer-events:none}
+#clientBtn[aria-pressed="true"]{background:#2c4563;color:#fff;border-color:#2c4563}
+.btn.danger{border-color:#a8342a;color:#a8342a}
+.yjcreed{line-height:1.9;margin:10px 0}
+#gmeta2 small{color:var(--muted)}

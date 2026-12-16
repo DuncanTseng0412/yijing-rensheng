@@ -28,16 +28,8 @@ const PATCHES = [
     "catch(e){item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
     "catch(e){if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
   ],
-  // 4. AI 解讀的【諮詢師建議】標題跟著設定裡的諮詢師名稱改（例如「輝哥建議」）
-  [
-    "if(m)return '<h5>'+m[1]+'</h5>'",
-    "if(m)return '<h5>'+(m[1]==='諮詢師建議'?esc(CFG.name)+'建議':m[1])+'</h5>'",
-  ],
-  // 5. 報告文字版同步
-  [
-    "(sec.ai?CFG.name+'陪你看：\\n'+sec.ai+'\\n':'')",
-    "(sec.ai?CFG.name+'陪你看：\\n'+sec.ai.replace(/【諮詢師建議】/g,'【'+CFG.name+'建議】')+'\\n':'')",
-  ],
+  // 4.（已併入 legacy.ts 的 fmt：【諮詢師建議】標題顯示為「名稱＋建議」）
+  // 5.（已不需要：報告的諮詢師建議另列一區）
   // 7. 繼續追問：比照天賦的回應方式——直接回應 → 卦象依據 → 機會／留意 → 第一步 → 依時序的準備（本卦→互卦→變卦）
   [
     "繼續解讀，約 550 字，依序用以下標題：\\n【直接回應】先直接回答個案再問的問題，不繞圈，扣著原議題與主述。\\n【依據】點出依據：引用關鍵原文，並引用覺察時打中個案的那一句，依那一句與變爻爻位個別說明，不要套用制式模板；有變爻時結合變爻位置（爻位、地/人/天層）與書中處事特質，沒有變爻時依本卦說明。\\n【機會與留意】這個方向的機會在哪裡、要留意什麼。\\n【第一步】本週就能做的一步，具體到做什麼、做到哪裡算完成。\\n【諮詢師建議】陪個案把這一點談下去的引導重點。\\n【一句話收尾】一句陪伴感的話，送給個案。'",
