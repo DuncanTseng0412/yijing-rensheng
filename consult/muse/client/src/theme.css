@@ -985,3 +985,7 @@ body.yj-client::before{content:"個案展示中";position:fixed;right:12px;top:6
 .btn.danger{border-color:#a8342a;color:#a8342a}
 .yjcreed{line-height:1.9;margin:10px 0}
 #gmeta2 small{color:var(--muted)}
+body.yj-client .sm-tips{display:none}
+.awdone-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:12px 18px;margin-bottom:16px}
+.awdone-s .awds-h{color:#93301f;font-family:"Noto Serif TC",serif;font-size:17px}
+.awdone-s span{font-size:15.5px}.awdone-s small{color:var(--muted);font-size:13.5px}
