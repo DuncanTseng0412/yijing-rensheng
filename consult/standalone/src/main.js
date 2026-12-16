@@ -21,6 +21,7 @@ function errText(e) {
   if (c === "http_404") return "找不到這個模型名稱，請到「⚙ 設定」確認模型名稱。";
   return "這次 AI 沒有回應（可能是網路或服務問題），請按「重新試一次」。";
 }
+const GONE = "黑色的啟動視窗已經關掉，程式和電腦的連線斷了，所以插畫卡和解讀都出不來。請回到資料夾，再雙擊一次「啟動易理人生」（使用時黑色視窗要一直開著）。";
 function whereHint() {
   if (location.protocol === "file:") return "你是直接打開網頁檔，這樣 AI 接不上。請關掉這個頁面，改雙擊資料夾裡的「啟動易理人生」。";
   if (typeof claude !== "undefined") return "這個視窗沒有提供 AI。請在 claude.ai 網頁或 Claude App 裡打開易理人生的連結；第一次會詢問是否允許使用 Claude，按「允許」即可。";
@@ -29,7 +30,14 @@ function whereHint() {
 }
 window.YJ_MANUAL = function (el, _prompt, retry, err) {
   if (!el) return;
-  const msg = errText(err) || whereHint();
+  const local = location.protocol.startsWith("http") && /^(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname);
+  if (local && !el.dataset.pinged && !(err && err.code === "launcher_gone")) {
+    el.dataset.pinged = "1";
+    fetch("/index.html?ping=" + Date.now(), { cache: "no-store" }).then(() => { el.dataset.pinged = "ok"; window.YJ_MANUAL(el, _prompt, retry, err); delete el.dataset.pinged; })
+      .catch(() => { delete el.dataset.pinged; window.YJ_MANUAL(el, _prompt, retry, { code: "launcher_gone" }); });
+    return;
+  }
+  const msg = (err && err.code === "launcher_gone") ? GONE : (errText(err) || whereHint());
   el.innerHTML =
     '<div class="yjm"><p class="yjm-lead"><b>解讀還沒產生：</b>' + esc(msg) + "</p>" +
     '<div class="yjm-row"><button class="btn gold sm yjm-retry">重新試一次</button><button class="btn ghost sm yjm-help">怎麼接上 AI？</button></div></div>';
@@ -203,6 +211,18 @@ coverBagua();
 injectBackground();
 watchPrep();
 openWarn();
+watchGone();
+function watchGone() {
+  if (!location.protocol.startsWith("http") || !/^(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)) return;
+  let shown = false;
+  document.addEventListener("error", (e) => {
+    if (shown || !(e.target instanceof HTMLImageElement)) return;
+    fetch("/index.html?ping=" + Date.now(), { cache: "no-store" }).catch(() => {
+      if (shown) return; shown = true;
+      const d = document.createElement("div"); d.className = "yj-openwarn"; d.innerHTML = "<b>連線中斷：</b>" + GONE; document.body.prepend(d);
+    });
+  }, true);
+}
 function openWarn() {
   if (location.protocol !== "file:") return;
   const inZip = /\.zip[\\/]|\\temp\\|\/temp\//i.test(decodeURIComponent(location.pathname));
