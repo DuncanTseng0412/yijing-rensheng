@@ -1,0 +1,7 @@
+/* 字級放大後的手機版調整（這個檔案不經過字級換算） */
+@media (max-width:640px){
+  .steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .steps::-webkit-scrollbar{display:none}
+  .steps span{flex:0 0 auto;font-size:14.5px;padding:5px 11px;min-height:34px}
+  .btn.gold{letter-spacing:0;font-size:16px;line-height:1.35}
+}

@@ -100,6 +100,27 @@ const PATCHES = [
   ],
 ];
 
+// 字級放大（視覺審視後的字級表）：木子原稿的字級偏小，打包時統一換算，不改原始碼。TYPE=0 可組裝原字級做對照
+const TYPE_ON = process.env.TYPE !== "0";
+function typeScale(px) {
+  if (px <= 11.5) return 14;
+  if (px <= 12.5) return 15;
+  if (px <= 13.5) return 16;
+  if (px <= 14.5) return 17;
+  if (px <= 15.5) return 18; // 內文 18px
+  if (px <= 16.5) return 19;
+  if (px <= 17.5) return 20;
+  if (px <= 18.5) return 21;
+  if (px <= 19) return 22;
+  if (px <= 20) return 23;
+  return Math.round(px * 1.12);
+}
+function bumpType(css) {
+  if (!TYPE_ON) return css;
+  return css.replace(/font-size:\s*(\d+(?:\.\d+)?)px/g, (_, n) => "font-size:" + typeScale(parseFloat(n)) + "px")
+    .replace(/font-size:clamp\((\d+)px,([\d.]+)vw,(\d+)px\)/g, (_, a, v, c) => "font-size:clamp(" + Math.round(a * 1.06) + "px," + v + "vw," + Math.round(c * 1.04) + "px)");
+}
+
 const patchLegacy = {
   name: "patch-legacy",
   setup(b) {
@@ -110,7 +131,7 @@ const patchLegacy = {
         if (n !== 1) throw new Error("legacy.ts 補丁位置找不到或不唯一（" + n + "）：" + from.slice(0, 60));
         src = src.replace(from, to);
       }
-      return { contents: src, loader: "ts" };
+      return { contents: bumpType(src), loader: "ts" };
     });
   },
 };
@@ -136,7 +157,7 @@ const theme = fs.readFileSync(path.join(MUSE, "theme.css"), "utf8");
 fs.writeFileSync(path.join(TMP, "theme.css"), theme.replace('@import "tailwindcss";', '@import "tailwindcss" source("../../muse/client/src");'));
 const twBin = path.join(HERE, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs");
 execFileSync(process.execPath, [twBin, "-i", path.join(TMP, "theme.css"), "-o", path.join(TMP, "tw.css"), "--minify"], { cwd: HERE, stdio: "inherit" });
-fs.writeFileSync(path.join(DIST, "app.css"), fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8"));
+fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") : ""));
 
 for (const f of fs.readdirSync(path.join(MUSE, "assets"))) {
   if (f.endsWith(".webp")) fs.copyFileSync(path.join(MUSE, "assets", f), path.join(DIST, "assets", f));
