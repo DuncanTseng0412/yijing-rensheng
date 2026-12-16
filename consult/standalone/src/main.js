@@ -178,15 +178,17 @@ function watchPrep() {
   new MutationObserver(() => { clearTimeout(watchPrep.t); watchPrep.t = setTimeout(run, 300); }).observe(document.body, { childList: true, subtree: true });
 }
 
-/* ---------- 封面：先天八卦環框住首頁插畫 ---------- */
+/* ---------- 封面：太極＋先天八卦環（取代首頁插畫） ---------- */
 function coverBagua() {
   const vis = document.querySelector("#p-home .vis");
-  const img = vis && vis.querySelector(".hero-art");
-  if (!vis || !img || vis.querySelector(".yj-cover")) return;
+  if (!vis || vis.querySelector(".yj-cover")) return;
+  const img = vis.querySelector(".hero-art");
+  if (img) img.remove();
   const wrap = document.createElement("div");
   wrap.className = "yj-cover";
-  wrap.innerHTML = '<div class="yj-glow"></div>' + BAGUA_RING + '<div class="yj-disc"></div>';
-  wrap.querySelector(".yj-disc").appendChild(img);
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", "太極與先天八卦");
+  wrap.innerHTML = '<div class="yj-glow"></div>' + BAGUA_RING;
   vis.appendChild(wrap);
   vis.classList.add("yj-has-cover");
 }
