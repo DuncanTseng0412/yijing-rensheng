@@ -36,6 +36,28 @@ window.YJ_MANUAL = function (el, _prompt, retry, err) {
   el.querySelector(".yjm-help").onclick = () => { const h = document.getElementById("help"); if (h) { h.classList.add("on"); const t = h.querySelector("#yjInstall"); if (t) t.scrollIntoView(); } };
 };
 
+/* ---------- 報告：本卦＝現在的狀態、互卦＝處事的關鍵、變卦＝行動方案（AI 依個案情況產出） ---------- */
+const RP_TITLE = { st: "本卦・現在的狀態", tr: "互卦・處事的關鍵", ac: "變卦・行動方案" };
+function reportPart(text, part) {
+  if (!text) return "";
+  const title = RP_TITLE[part];
+  const i = text.indexOf("【" + title + "】");
+  if (i < 0) return "";
+  const rest = text.slice(i + title.length + 2);
+  const j = rest.indexOf("【");
+  return rest.slice(0, j < 0 ? undefined : j).trim();
+}
+window.YJ_REPORT_PART = function (text, part) {
+  const body = reportPart(text, part);
+  return "<h4>" + RP_TITLE[part] + "</h4>" +
+    (body ? '<div class="rp-ai">' + body.split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x) => "<p>" + esc(x) + "</p>").join("") + "</div>"
+          : '<p class="rp-note">這一段還沒整理好，稍後再開一次報告即可補上。</p>');
+};
+window.YJ_REPORT_TEXT = function (text, part) {
+  const body = reportPart(text, part);
+  return body ? RP_TITLE[part] + "：\n" + body + "\n" : "";
+};
+
 /* ---------- 設定：加上 AI 來源 ---------- */
 function injectSettings() {
   const box = document.querySelector("#modal .box");

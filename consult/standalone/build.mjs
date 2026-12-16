@@ -48,6 +48,26 @@ const PATCHES = [
     "並引用覺察時打中個案的那一句，依那一句與變爻爻位個別說明",
     "並依覺察時個案點選的句子與變爻爻位個別說明（不要複述點選的原句，也不要解釋為什麼會打中）",
   ],
+  // 8. 報告用：本卦＝狀態、互卦＝處事、變卦＝行動方案，依個案情況產出（參考易生涯架構，不套用書中文字）
+  [
+    "if(k==='benread')return head+",
+    "if(k==='report')return head+'\\n'+guaFacts(p,'本卦',st.mv)+'\\n'+guaFacts(h,'互卦',null)+'\\n'+(mvs.length?guaFacts(q,'變卦',st.mv):'（本次沒有變爻，變卦與本卦相同）\\n')+mvt+'這是要放進諮詢報告的結果整理。請參考《易生涯》的架構——本卦看「狀態處境」、互卦看「處事特質」、變卦看「行動方案」——但不要照抄或套用書中文字，一切依個案的主述、天人地的選擇、點選的句子與變爻來寫，寫成只屬於這位個案的內容。\\n書中本卦狀態處境（參考，不要照抄）：'+G[p].st.join(' ')+'\\n約 650 字，依序用以下三個標題，每段都扣著個案的主述來寫：\\n【本卦・現在的狀態】個案此刻站在哪裡：手上的資源、卡住的地方、內在的感受。\\n【互卦・處事的關鍵】走向結果的過程中，個案的處事特質：容易怎麼做、優勢與盲點、需要調整的地方。\\n【變卦・行動方案】先寫目標，再依序列出具體步驟（第一步本週就能做），每一步寫明檢核點與要留意的風險。\\n不要提問、不要給追問。';\n if(k==='benread')return head+",
+  ],
+  // 9. 開啟報告時一併產生這一段
+  [
+    "await Promise.allSettled([ensureAI('benread'),ensureAI('hu'),ensureAI('bian')]);",
+    "await Promise.allSettled([ensureAI('benread'),ensureAI('hu'),ensureAI('bian'),ensureAI('report')]);",
+  ],
+  // 10. 報告每段最後：以個案專屬的狀態／處事／行動方案取代書中原文
+  [
+    "+'<h4>專家解讀</h4>'+bookPart(g,sec.expert)+'</section>'",
+    "+(window.YJ_REPORT_PART?window.YJ_REPORT_PART(AIC.report,sec.expert):'<h4>專家解讀</h4>'+bookPart(g,sec.expert))+'</section>'",
+  ],
+  // 11. 報告文字版同步
+  [
+    "'】'+g.n+' '+g.name+'\\n這一卦的意思：'",
+    "'】'+g.n+' '+g.name+'\\n'+(window.YJ_REPORT_TEXT?window.YJ_REPORT_TEXT(AIC.report,sec.expert):'')+'這一卦的意思：'",
+  ],
 ];
 
 const patchLegacy = {
