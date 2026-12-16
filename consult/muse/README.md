@@ -6,8 +6,8 @@
 `client/src/assets.ts`（圖卡 import 對照）、`server/src/actions.ts`（後端 AI 解讀）、
 `DATA-PLAN.md`（歷次定案紀錄）。
 
-64 卦插卡與分類圖為二進位 webp，GitHub 連接器僅支援 UTF-8 文字檔，無法隨此快照推送；
-圖卡定版檔仍在輝哥本機 `workspace/yijing-cards-v2/`，需手動上傳至 `consult/cards/`。
+64 卦插卡（`client/src/assets/01.webp`～`64.webp`）已於 2026-12-16 從 `yijing-cards-v2.zip` 補上，與 `assets.ts` 匯入路徑逐一核對無缺。
+其餘 28 張非卦卡圖（`banner-*`、`cat-*`、`lay-*`、`sea-*`）仍在輝哥本機 Muse 空間，尚未上傳；需要時放到 `client/src/assets/` 同名即可。
 
 本次修改：文字段落間距收緊、覺察完成頁圖卡不見修復、專家解讀移到原文白話之前
 （本卦／互卦／變卦三段皆然）、報告預覽／下載報告檔列印存 PDF／Gmail 與郵件寄出、
