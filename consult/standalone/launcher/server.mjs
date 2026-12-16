@@ -124,5 +124,15 @@ server.listen(LAN ? LAN_PORT : Number(process.env.YILI_PORT) || 0, LAN ? "0.0.0.
   console.log("  找到的 AI 工具：" + (tools.length ? tools.join("、") : "（沒有，請參考操作說明安裝 Gemini CLI、Codex 或 Claude Code）"));
   console.log("  瀏覽器會自動打開；沒打開的話，把上面的網址複製到瀏覽器。");
   console.log("  使用完畢關閉這個視窗即可。\n");
+  if (process.env.YILI_STATE_FILE) {
+    try { fs.writeFileSync(process.env.YILI_STATE_FILE, JSON.stringify({ url: u, lan: LAN ? lanUrls() : [], tools }), "utf8"); } catch (e) {}
+  }
   openBrowser(u);
+});
+server.on("error", (e) => {
+  if (process.env.YILI_STATE_FILE) {
+    try { fs.writeFileSync(process.env.YILI_STATE_FILE, JSON.stringify({ error: e.code || String(e) }), "utf8"); } catch (x) {}
+  }
+  console.error("  無法啟動：" + (e.code === "EADDRINUSE" ? "連線埠已被占用，可能已經開著一份易理人生。" : e.message));
+  process.exit(1);
 });
