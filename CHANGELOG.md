@@ -65,6 +65,15 @@
 - 無法直接產生輝哥建議時（離線版、或未登入 Claude 的測試者），改用三步驟：複製提示詞 → 貼到自己的 Claude 或 ChatGPT → 把回覆貼回「顯示成報告」，可一併放進 PDF
 - 離線版的 PDF 直接存到電腦（產生 PDF 時需要網路）；複製功能加上備援做法
 
+## 易理人生 下載版 1.0.0（2026-12-16）
+- 新增 `consult/standalone/`：以木子 Muse 版畫面與流程為基礎（原始碼不修改），組裝成可從 GitHub 下載使用的版本，`dist/` 已建置好
+- AI 不綁任何一家，解讀直接產生（不提供複製貼回）：
+  - 電腦：雙擊「啟動易理人生」，用電腦上已登入的 AI 工具——ChatGPT（Codex）、Gemini（Gemini CLI，Google 帳號免費）或 Claude（Claude Code）
+  - 手機、平板（同一個 Wi-Fi）：「啟動易理人生-手機平板連線」，輸入電腦顯示的網址與 6 位數配對碼
+  - 外出：Claude 連結（用自己的 Claude 帳號，免費帳號可），或在設定填 Claude／ChatGPT／Gemini／通用格式金鑰
+- 「安裝AI工具」「移除AI工具」雙擊檔；易理人生本身不安裝任何東西，刪除資料夾即可移除
+- 操作說明加入安裝、手機平板、移除；`consult/standalone/README.md` 為完整安裝手冊
+
 ## 易理人生 Muse 版圖卡（2026-12-16）
 - 64 卦插卡 webp（800×1067）放入 `consult/muse/client/src/assets/01.webp`～`64.webp`，對應 `assets.ts` 匯入，逐一核對可讀
 - 補上 28 張非卦卡圖（橫幅、問事分類、天人地、季節），`assets.ts` 92 個匯入全部就位

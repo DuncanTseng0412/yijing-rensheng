@@ -1,0 +1,84 @@
+// 組裝易理人生獨立版：node consult/standalone/build.mjs
+// 需要 esbuild（npm i -D esbuild）。輸出到 consult/standalone/dist/
+// 木子的原始碼（consult/muse/client/src）不修改；只在打包時對 legacy.ts 做三處小補丁，
+// 讓「沒有 AI 時」說明怎麼接上 AI 並可重新試一次，而不是只顯示「解讀暫時沒寫出來」。
+import { build } from "esbuild";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const MUSE = path.join(HERE, "..", "muse", "client", "src");
+const DIST = path.join(HERE, "dist");
+
+const PATCHES = [
+  // 1. 段落解讀：沒有接上 AI 時不重試，直接說明怎麼接上
+  [
+    "catch(e){if(!force){setTimeout(()=>runAI(k,true,idk),1500);return}",
+    "catch(e){if(window.YJ_MANUAL&&e&&(e.code==='no_ai'||e.code==='no_key')){if($('ais-'+idk))$('ais-'+idk).textContent='';window.YJ_MANUAL($('aio-'+idk),'',()=>runAI(k,true,idk),e.code==='no_key'?e:null);return}if(!force){setTimeout(()=>runAI(k,true,idk),1500);return}",
+  ],
+  // 2. 段落解讀：AI 失敗時說明原因，並可重新試一次
+  [
+    "if($('aio-'+idk))$('aio-'+idk).innerHTML='<span class=\"st\">解讀暫時沒寫出來，請稍後再回來這一頁，會自動重新呈現。</span>'",
+    "if($('aio-'+idk)){if(window.YJ_MANUAL)window.YJ_MANUAL($('aio-'+idk),'',()=>runAI(k,true,idk),e);else $('aio-'+idk).innerHTML='<span class=\"st\">解讀暫時沒寫出來，請稍後再回來這一頁，會自動重新呈現。</span>'}",
+  ],
+  // 3. 繼續追問：沒有 AI 或失敗時，在對話下方說明原因，可重新送出
+  [
+    "catch(e){item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
+    "catch(e){if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
+  ],
+];
+
+const patchLegacy = {
+  name: "patch-legacy",
+  setup(b) {
+    b.onLoad({ filter: /legacy\.ts$/ }, async (args) => {
+      let src = await fs.promises.readFile(args.path, "utf8");
+      for (const [from, to] of PATCHES) {
+        const n = src.split(from).length - 1;
+        if (n !== 1) throw new Error("legacy.ts 補丁位置找不到或不唯一（" + n + "）：" + from.slice(0, 60));
+        src = src.replace(from, to);
+      }
+      return { contents: src, loader: "ts" };
+    });
+  },
+};
+
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(path.join(DIST, "assets"), { recursive: true });
+
+await build({
+  entryPoints: [path.join(HERE, "src", "main.js")],
+  bundle: true,
+  format: "iife",
+  target: ["es2019", "safari13"],
+  minify: true,
+  outfile: path.join(DIST, "app.js"),
+  plugins: [patchLegacy],
+  logLevel: "warning",
+});
+
+// 樣式：木子的 theme.css 用 Tailwind v4，這裡正式編譯（掃描 muse 原始碼的 class），再接上獨立版的附加樣式
+const TMP = path.join(HERE, ".build");
+fs.mkdirSync(TMP, { recursive: true });
+const theme = fs.readFileSync(path.join(MUSE, "theme.css"), "utf8");
+fs.writeFileSync(path.join(TMP, "theme.css"), theme.replace('@import "tailwindcss";', '@import "tailwindcss" source("../../muse/client/src");'));
+const twBin = path.join(HERE, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs");
+execFileSync(process.execPath, [twBin, "-i", path.join(TMP, "theme.css"), "-o", path.join(TMP, "tw.css"), "--minify"], { cwd: HERE, stdio: "inherit" });
+fs.writeFileSync(path.join(DIST, "app.css"), fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8"));
+
+for (const f of fs.readdirSync(path.join(MUSE, "assets"))) {
+  if (f.endsWith(".webp")) fs.copyFileSync(path.join(MUSE, "assets", f), path.join(DIST, "assets", f));
+}
+const version = JSON.parse(fs.readFileSync(path.join(HERE, "version.json"), "utf8")).version;
+fs.writeFileSync(
+  path.join(DIST, "index.html"),
+  `<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>易理人生．生涯諮詢</title><meta name="yj-version" content="${version}">
+<link rel="stylesheet" href="app.css"></head>
+<body><div id="app"></div><script src="app.js"></script></body></html>
+`,
+);
+console.log("built", version, "→", DIST);

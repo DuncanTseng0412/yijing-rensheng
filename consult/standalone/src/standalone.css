@@ -1,0 +1,9 @@
+/* 獨立版附加樣式：只用於「沒有 AI 時的複製貼回」與設定裡的 AI 來源，沿用木子的色系 */
+.yjm{background:rgba(255,255,255,.72);border:1px dashed rgba(165,118,31,.45);border-radius:14px;padding:14px 16px;line-height:1.8}
+.yjm-lead,.yjm-err{margin:0 0 8px;font-size:15px}
+.yjm-err{color:#9a3b2e}
+.yjm-steps{margin:0 0 10px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.yjm-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+#aiSet{margin-top:6px}
+#aiSet .tip{margin-top:8px}
+.yj-local{font-size:13px;margin:4px 0 0;color:#2f7064}
