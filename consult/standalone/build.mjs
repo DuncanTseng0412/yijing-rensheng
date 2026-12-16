@@ -73,6 +73,11 @@ const PATCHES = [
     "'】'+g.n+' '+g.name+'\\n這一卦的意思：'",
     "'】'+g.n+' '+g.name+'\\n'+(window.YJ_REPORT_TEXT?window.YJ_REPORT_TEXT(AIC.report,sec.expert):'')+'這一卦的意思：'",
   ],
+  // 13. 共用的覺察句子說明：扣著意思談，但不要複述原句、不要解釋為什麼會打中
+  [
+    "解讀時請引用並扣著它談，不要泛泛而談",
+    "解讀時扣著它的意思談，但不要複述原句、不要解釋為什麼會打中，也不要泛泛而談",
+  ],
 ];
 
 const patchLegacy = {

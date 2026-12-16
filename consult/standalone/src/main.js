@@ -3,6 +3,7 @@
 import { MARKUP, initLegacy } from "../../muse/client/src/legacy.ts";
 import { interpret, loadAI, saveAI, PROVIDERS, detectLocal, LAN_URLS } from "./ai.js";
 import { ASSET_NAMES } from "./asset-names.js";
+import { BAGUA_RING } from "./bagua-ring.js";
 
 const ASSETS = Object.fromEntries(ASSET_NAMES.map((n) => [n, "assets/" + n + ".webp"]));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -126,9 +127,23 @@ function patchHelp() {
     "<h3>移除</h3><ul><li>AI 工具：雙擊「移除AI工具」。易理人生本身沒有安裝任何東西，刪除資料夾即可。</li></ul>";
 }
 
+/* ---------- 封面：先天八卦環框住首頁插畫 ---------- */
+function coverBagua() {
+  const vis = document.querySelector("#p-home .vis");
+  const img = vis && vis.querySelector(".hero-art");
+  if (!vis || !img || vis.querySelector(".yj-cover")) return;
+  const wrap = document.createElement("div");
+  wrap.className = "yj-cover";
+  wrap.innerHTML = '<div class="yj-glow"></div>' + BAGUA_RING + '<div class="yj-disc"></div>';
+  wrap.querySelector(".yj-disc").appendChild(img);
+  vis.appendChild(wrap);
+  vis.classList.add("yj-has-cover");
+}
+
 /* ---------- 啟動 ---------- */
 const host = document.getElementById("app");
 host.innerHTML = MARKUP.replace(/assets\/([A-Za-z0-9-]+)\.webp/g, (_m, n) => ASSETS[n] || "");
 initLegacy(interpret, ASSETS);
 injectSettings();
 patchHelp();
+coverBagua();
