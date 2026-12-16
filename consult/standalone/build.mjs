@@ -13,6 +13,9 @@ const MUSE = path.join(HERE, "..", "muse", "client", "src");
 const DIST = path.join(HERE, "dist");
 
 const PATCHES = [
+  // 報告「轉動的位置」只留位置，不列點選的句子（網頁版與文字版）
+  [`esc(m.mv)+(m.hit?'<br>'+esc(m.hit).replace(/\\n/g,'<br>'):'')+'</td></tr></table>'`, `esc(m.mv)+'</td></tr></table>'`],
+  [`'\\n轉動的位置：'+m.mv+'\\n'+(m.hit?m.hit+'\\n':'')`, `'\\n轉動的位置：'+m.mv+'\\n'`],
   // 1. 段落解讀：沒有接上 AI 時不重試，直接說明怎麼接上
   [
     "catch(e){if(!force){setTimeout(()=>runAI(k,true,idk),1500);return}",
