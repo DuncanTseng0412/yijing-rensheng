@@ -55,8 +55,8 @@ const PATCHES = [
   ],
   // 9. 開啟報告時一併產生這一段
   [
-    "await Promise.allSettled([ensureAI('benread'),ensureAI('hu'),ensureAI('bian')]);",
-    "await Promise.allSettled([ensureAI('benread'),ensureAI('hu'),ensureAI('bian'),ensureAI('report')]);",
+    "await Promise.allSettled([ensureAI('benread'),ensureAI('hu'),ensureAI('bian')]);await sumLoad()",
+    "await Promise.allSettled([ensureAI('benread'),ensureAI('hu'),ensureAI('bian'),ensureAI('report')]);await sumLoad()",
   ],
   // 10. 報告每段最後：以個案專屬的狀態／處事／行動方案取代書中原文
   [

@@ -971,3 +971,8 @@ label.f.big{font-size:19px;font-family:"Noto Serif TC",serif;letter-spacing:1px;
 .rp-dx td small{color:#71634f}
 @media (max-width:720px){.dxh{padding:9px 12px}.dxb{padding:10px 12px 12px}.dxdirl{margin-left:0;width:100%}}
 #p-aware .two>div,.dxline,.dxb{min-width:0}
+
+/* 1.1：解卦加第 4 段「結果總覽」 */
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.smwrap{padding:16px 18px}
