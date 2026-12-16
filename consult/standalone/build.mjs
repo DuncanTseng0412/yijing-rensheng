@@ -28,6 +28,16 @@ const PATCHES = [
     "catch(e){item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
     "catch(e){if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
   ],
+  // 4. AI 解讀的【諮詢師建議】標題跟著設定裡的諮詢師名稱改（例如「輝哥建議」）
+  [
+    "if(m)return '<h5>'+m[1]+'</h5>'",
+    "if(m)return '<h5>'+(m[1]==='諮詢師建議'?esc(CFG.name)+'建議':m[1])+'</h5>'",
+  ],
+  // 5. 報告文字版同步
+  [
+    "(sec.ai?CFG.name+'陪你看：\\n'+sec.ai+'\\n':'')",
+    "(sec.ai?CFG.name+'陪你看：\\n'+sec.ai.replace(/【諮詢師建議】/g,'【'+CFG.name+'建議】')+'\\n':'')",
+  ],
 ];
 
 const patchLegacy = {

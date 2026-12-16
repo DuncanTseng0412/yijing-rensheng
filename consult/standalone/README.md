@@ -98,4 +98,4 @@ npm start       # 啟動本機測試
 
 **分工**：畫面與流程由木子在 Muse 修改並回寫 `consult/muse/`；內容、資料、AI 接口與下載版組裝在 `consult/standalone/`。
 木子更新畫面後，在本資料夾執行 `npm run build` 重新產生 `dist/`（或請 Claude 重新組裝），再同步更新 Claude 連結。
-`build.mjs` 只在打包時對 `legacy.ts` 做三處小補丁（沒有 AI 時的說明與重試）；若木子改動到這三處，組裝會直接報錯提醒。
+`build.mjs` 只在打包時對 `legacy.ts` 做五處小補丁（沒有 AI 時的說明與重試；「諮詢師建議」標題與報告改用設定的諮詢師名稱）；若木子改動到這幾處，組裝會直接報錯提醒。
