@@ -21,12 +21,16 @@ export function loadAI() {
 }
 export function saveAI(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
 
-let sampleFn; // undefined = 尚未檢查
-async function claudeSample() {
-  if (sampleFn !== undefined) return sampleFn;
-  sampleFn = null;
-  try { if (typeof claude !== "undefined" && claude.use) sampleFn = await claude.use("sample"); } catch (e) { sampleFn = null; }
-  return sampleFn;
+// 同時有好幾段解讀在要 AI，所以檢查結果要共用同一個 Promise，避免互相誤判成「沒有 AI」
+let samplePromise = null;
+function claudeSample() {
+  if (!samplePromise) {
+    samplePromise = (async () => {
+      try { if (typeof claude !== "undefined" && claude.use) return await claude.use("sample"); } catch (e) {}
+      return null;
+    })().then((s) => { if (!s) setTimeout(() => (samplePromise = null), 3000); return s; }); // 沒拿到就稍後允許重新檢查
+  }
+  return samplePromise;
 }
 
 function fail(code, message) { const e = new Error(message || code); e.code = code; return e; }
@@ -76,16 +80,19 @@ function token() {
   } catch (e) { return ""; }
 }
 export let LAN_URLS = [];
-let localTools; // undefined = 尚未檢查；[] = 沒有啟動器
-export async function detectLocal() {
-  if (localTools !== undefined) return localTools;
-  localTools = [];
-  if (!/^https?:$/.test(location.protocol) || !token()) return localTools; // 只有啟動器開的網址（附配對碼）才有本機 AI
-  try {
-    const r = await fetch("/api/tools", { headers: { "x-yj-token": token() } });
-    if (r.ok) { const j = await r.json(); localTools = j.tools || []; LAN_URLS = j.lan || []; }
-  } catch (e) {}
-  return localTools;
+let localPromise = null;
+export function detectLocal() {
+  if (!localPromise) {
+    localPromise = (async () => {
+      if (!/^https?:$/.test(location.protocol) || !token()) return []; // 只有啟動器開的網址（附配對碼）才有本機 AI
+      try {
+        const r = await fetch("/api/tools", { headers: { "x-yj-token": token() } });
+        if (r.ok) { const j = await r.json(); LAN_URLS = j.lan || []; return j.tools || []; }
+      } catch (e) {}
+      return [];
+    })().then((t) => { if (!t.length) setTimeout(() => (localPromise = null), 3000); return t; });
+  }
+  return localPromise;
 }
 async function viaLocal(tool, prompt) {
   const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json", "x-yj-token": token() }, body: JSON.stringify({ tool, prompt }) });
@@ -94,7 +101,20 @@ async function viaLocal(tool, prompt) {
   return j.text || "";
 }
 
+// 所有 AI 共用的輸出規則與整理：直接給結果，不要開場白，不用 Markdown 符號
+const RULES = "\n\n【輸出格式規則】直接從第一個【標題】開始寫，不要任何開場白、前言或「以下是……」之類的說明，也不要結尾客套話。標題只用【】，不要使用 **、#、* 等 Markdown 符號。不要複述個案點選的句子，也不要解釋為什麼會打中，直接寫出結果。";
+function clean(t) {
+  let s = String(t || "").replace(/\r/g, "");
+  s = s.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+(?=【)/gm, "");
+  const i = s.indexOf("【");
+  if (i > 0 && i < 200) s = s.slice(i); // 去掉第一個標題前的開場白
+  return s.trim();
+}
 export async function interpret(prompt) {
+  const r = await interpretRaw(prompt + RULES);
+  return { text: clean(r.text) };
+}
+async function interpretRaw(prompt) {
   const c = loadAI();
   if (c.provider === "auto") {
     const s = await claudeSample();
