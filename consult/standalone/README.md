@@ -20,6 +20,7 @@
 ## 二、電腦第一次安裝（約 10 分鐘，只要做一次）
 
 1. **下載程式**：
+   - 這個儲存庫是私人的：請先接受輝哥寄給你的 GitHub 邀請（要有 GitHub 帳號）。
    - 打開 <https://github.com/DuncanTseng0412/yijing-rensheng>，按綠色的「Code」→「Download ZIP」。
    - 在下載的 ZIP 上按右鍵 →「全部解壓縮」，打開 `consult/standalone` 資料夾。
 2. **不用另外安裝 Node.js**：Windows 版已經內建（一般電腦與 ARM 筆電都有），第一次使用時會自動準備，約十幾秒；不安裝到系統，刪掉資料夾就全部移除。
