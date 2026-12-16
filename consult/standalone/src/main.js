@@ -157,7 +157,7 @@ function injectBackground() {
 }
 
 /* ---------- 加入我的準備：行動方案、第一步、接下來的準備，每一項都可以加入 ---------- */
-const PREP_HEADS = /具體行動建議方案|變卦・行動方案|第一步|接下來的準備/;
+const PREP_HEADS = /行動方向|具體行動建議方案|變卦・行動方案|第一步|接下來的準備/;
 function prepButtons(root) {
   if (!window.YJ_PREP) return;
   root.querySelectorAll("h5").forEach((h) => {

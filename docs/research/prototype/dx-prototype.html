@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>易理人生・動態六爻診斷 原型</title>
+<style>
+:root{--ink:#2b2620;--sub:#6b5a44;--line:#e3d4b6;--paper:#fbf6ec;--card:#fffdf8;--navy:#2c4563;--red:#a8342a;--gold:#c9a86a;--green:#2f6b4f;--amber:#b5762a;--gray:#7d7468}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;font-weight:700}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 80px}
+.banner{background:#fff4e0;border:1px solid #e6c38a;border-radius:10px;padding:10px 14px;font-size:15px;color:#5a3b12;margin-bottom:18px}
+header .cap{letter-spacing:.4em;color:var(--red);font-weight:700;font-size:14px}
+header h1{font-size:30px;margin:6px 0 4px}
+header p{color:var(--sub);margin:0 0 6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 2px 10px rgba(80,60,30,.06)}
+.case{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.kv{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;color:var(--sub)}
+.kv b{color:var(--ink)}
+.hex{display:inline-flex;flex-direction:column-reverse;gap:6px;padding:8px 10px;background:#f6eedd;border-radius:10px}
+.hex i{display:flex;gap:8px;width:64px;height:9px}
+.hex i u{flex:1;background:var(--navy);border-radius:2px}
+.hex i.mv u{background:var(--red)}
+.hexbox{text-align:center;font-size:15px;color:var(--sub)}
+.hexbox b{display:block;color:var(--ink);font-size:17px;font-family:"Noto Serif TC",serif}
+.tabs{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font-size:16px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.line{border:1px solid var(--line);border-radius:12px;background:#fff;margin:14px 0;overflow:hidden}
+.lh{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#f8f1e3;flex-wrap:wrap}
+.lh .pos{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:700}
+.pill{font-size:14px;border-radius:999px;padding:2px 10px;background:#ede3cf;color:var(--sub);white-space:nowrap}
+.pill.aw{background:#fde8d8;color:#8a4a1c}
+.lb{padding:14px 16px;display:grid;gap:10px}
+.def{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;font-size:16px}
+.def dt{color:var(--sub)}
+.q{background:#eef3f8;border-left:4px solid var(--navy);padding:8px 12px;border-radius:6px}
+.q small{display:block;color:var(--sub);font-size:14px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:17px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fffdf9;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.btn{border:0;border-radius:999px;padding:8px 18px;font:inherit;font-size:16px;cursor:pointer}
+.btn.navy{background:var(--navy);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.ai{display:none;border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;background:#fffaf0;font-size:16px}
+.ai.on{display:block}
+.ai h4{margin:0 0 6px;font-size:15px;color:var(--amber);letter-spacing:.1em}
+.ai table{border-collapse:collapse;width:100%}.ai td{padding:3px 6px;vertical-align:top}.ai td:first-child{color:var(--sub);width:96px;white-space:nowrap}
+.ev{font-weight:700}
+.conf{display:flex;flex-wrap:wrap;gap:8px}
+.conf label{border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:16px;background:#fff;user-select:none}
+.conf input{display:none}
+.conf label:has(input:checked){background:var(--navy);color:#fff;border-color:var(--navy)}
+.st{font-size:14px;border-radius:6px;padding:2px 8px;font-weight:700;white-space:nowrap}
+.st.keep{background:#e6efe9;color:var(--green)}.st.pot{background:#fdf0dc;color:var(--amber)}.st.move{background:#f9e1dc;color:var(--red)}
+.st.unk{background:#eceae6;color:var(--gray)}.st.fix{background:#e3e9f3;color:var(--navy)}.st.none{background:#f2efe8;color:var(--gray)}
+table.ov{border-collapse:collapse;width:100%;font-size:16px}
+table.ov th,table.ov td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.ov th{color:var(--sub);font-weight:600;font-size:15px}
+.seasons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.seasons div{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.warn{color:var(--red);font-size:15px}
+.ok{color:var(--green);font-size:15px}
+.result{display:grid;grid-template-columns:auto auto auto 1fr;gap:18px;align-items:center}
+.sx{font-size:15px;color:var(--sub)}
+.note{font-size:15px;color:var(--sub)}
+@media (max-width:720px){.case,.result{grid-template-columns:1fr}.seasons{grid-template-columns:1fr}.def{grid-template-columns:1fr}.lh{gap:8px}table.ov{font-size:14px}}
+</style></head><body><div class="wrap">
+<div class="banner"><b>研究原型（V2.0 設計草案）</b>：只供經營者審閱介面與判讀流程。AI 內容為預先寫好的示範，不會呼叫任何 AI；六爻定義與判定標準尚待核定，未接入正式版。</div>
+<header><div class="cap">易 理 人 生 ・ 動 態 六 爻</div><h1>哪裡在轉動｜逐爻診斷</h1><p>覺察不等於變動，變動必須具有方向與證據。</p></header>
+
+<section class="panel case">
+  <div>
+    <h3>模擬個案 A01（虛構）</h3>
+    <div class="kv"><span>問事：<b>工作發展</b></span><span>主述：<b>公司要裁撤我的職位，我該怎麼走下一步？</b></span>
+    <span>天地人：<b>地 秋・人 秋・天 秋</b></span><span>評估範圍：<b>未來 6 個月</b></span><span>評估日：<b>2026/12/16</b></span></div>
+    <div class="tabs" id="modeTabs"><button class="on" data-m="guided">引導式：逐爻訪談</button><button data-m="free">自然對話：整段摘要</button></div>
+  </div>
+  <div class="hexbox"><div class="hex" id="benHex"></div><b id="benName"></b>本卦</div>
+</section>
+
+<section class="panel" id="freePanel" style="display:none">
+  <h3>整段訪談摘要</h3>
+  <p class="note">自由訪談後，貼上或用作業系統語音輸入（Windows 按 Win＋H、iPhone 按鍵盤麥克風）。AI 會把事實歸到相關的爻，下面各爻會顯示整理結果。</p>
+  <textarea id="freeText" style="min-height:120px">人資上個月公告，我所屬的職位年底裁撤，主管也要調走。我上個月開始投履歷，投了 12 家，有 2 個面試。我做這行 20 年，人脈都還在，收入到年底都正常。公司整體在縮編，沒有新專案。聽說有些同業在找有經驗的人，但我不確定。</textarea>
+  <p><button class="btn navy" id="freeGo">AI 分析整段摘要（示範）</button> <span class="note" id="freeMsg"></span></p>
+</section>
+
+<div id="lines"></div>
+
+<section class="panel">
+  <h3>四季走向檢核（輔助）</h3>
+  <p class="note">依目前的證據，每一層正在走向哪一季？系統會換算成需要反轉的爻，和你逐爻確認的結果互相核對。四季循環每走一步只動一爻；跳季則兩爻同時反轉。</p>
+  <div class="seasons" id="seasons"></div>
+</section>
+
+<section class="panel">
+  <h3>六爻診斷總覽</h3>
+  <table class="ov"><thead><tr><th>爻位</th><th>本爻</th><th>變動事實摘要</th><th>證據</th><th>AI 建議</th><th>諮詢師確認</th></tr></thead><tbody id="ov"></tbody></table>
+  <p style="margin-top:14px"><button class="btn red" id="gen">確認，生成正式變卦</button> <span id="genMsg" class="note"></span></p>
+</section>
+
+<section class="panel" id="resultPanel" style="display:none">
+  <h3>變卦結果</h3>
+  <div class="result">
+    <div class="hexbox"><div class="hex" id="rBen"></div><b id="rBenName"></b>本卦</div>
+    <div style="font-size:28px;color:var(--gold)">→</div>
+    <div class="hexbox"><div class="hex" id="rZhi"></div><b id="rZhiName"></b>之卦</div>
+    <div>
+      <div class="sx" id="rSx"></div>
+      <p id="rZhuxi" style="margin:8px 0"></p>
+      <p class="note" id="rNote"></p>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+const NAMES={"111111": "乾為天", "000000": "坤為地", "100010": "水雷屯", "010001": "山水蒙", "111010": "水天需", "010111": "天水訟", "010000": "地水師", "000010": "水地比", "111011": "風天小畜", "110111": "天澤履", "111000": "地天泰", "000111": "天地否", "101111": "天火同人", "111101": "火天大有", "001000": "地山謙", "000100": "雷地豫", "100110": "澤雷隨", "011001": "山風蠱", "110000": "地澤臨", "000011": "風地觀", "100101": "火雷噬嗑", "101001": "山火賁", "000001": "山地剝", "100000": "地雷復", "100111": "天雷無妄", "111001": "山天大畜", "100001": "山雷頤", "011110": "澤風大過", "010010": "坎為水", "101101": "離為火", "001110": "澤山咸", "011100": "雷風恆", "001111": "天山遯", "111100": "雷天大壯", "000101": "火地晉", "101000": "地火明夷", "101011": "風火家人", "110101": "火澤睽", "001010": "水山蹇", "010100": "雷水解", "110001": "山澤損", "100011": "風雷益", "111110": "澤天夬", "011111": "天風姤", "000110": "澤地萃", "011000": "地風升", "010110": "澤水困", "011010": "水風井", "101110": "澤火革", "011101": "火風鼎", "100100": "震為雷", "001001": "艮為山", "001011": "風山漸", "110100": "雷澤歸妹", "101100": "雷火豐", "001101": "火山旅", "011011": "巽為風", "110110": "兌為澤", "010011": "風水渙", "110010": "水澤節", "110011": "風澤中孚", "001100": "雷山小過", "101010": "水火既濟", "010101": "火水未濟"};
+const POS=['初','二','三','四','五','上'],LAYER=['地','地','人','人','天','天'];
+const PM=['事情的起點、基礎','內在的核心、自己的位置','轉折、過渡的關口','接近外部、承受壓力','主導、核心的位置','終局，或已經過頭'];
+const DX=['身邊環境的開展動能','身邊環境的既有成果與支撐','個人的開展動能','個人的既有成果與支撐','大環境的開展動能','大環境的既有成果與支撐'];
+const SEASON={春:[1,0],夏:[1,1],秋:[0,1],冬:[0,0]},LP={地:[0,1],人:[2,3],天:[4,5]};
+const SEA={地:'秋',人:'秋',天:'秋'};
+const BEN=(()=>{const l=Array(6);for(const k in LP){const s=SEASON[SEA[k]];l[LP[k][0]]=s[0];l[LP[k][1]]=s[1]}return l.join('')})();
+const STATUS=[['keep','維持原狀'],['pot','潛在變動'],['move','確認變動'],['unk','尚無法判斷'],['fix','修正本卦']];
+const DEMO=[
+ {aw:false,q:'公司或你所在的領域，最近有沒有新的部門、專案或擴編？',p:'有沒有正式公告或已經開始執行的事？',
+  sum:'公司整體在縮編，沒有新專案。',ev:'E0',src:'個案陳述',dir:'未見反轉',sug:'維持原狀',why:'環境開展動能原本就弱，目前仍在收斂，屬同向，不構成反轉。',miss:'—'},
+ {aw:false,q:'你目前的職位、主管支持或資源，最近有什麼變化？',p:'有沒有公告、通知或日期？',
+  sum:'人資上個月公告我所屬的職位年底裁撤，主管也要調走。',ev:'E3',src:'個案陳述（有公司公告）',dir:'陽轉陰',sug:'陽轉陰候選',why:'既有職位與主管支持正在消失，已有外部明確決定；屬非自願變化，不需個案有改變意願。',miss:'—'},
+ {aw:true,q:'最近為了下一份工作，實際做了哪些事？',p:'這些行動是什麼時候開始的？',
+  sum:'上個月開始投履歷，投了 12 家，有 2 個面試。',ev:'E3',src:'個案陳述',dir:'陰轉陽',sug:'陰轉陽候選',why:'畫本卦時個人動能偏弱，上個月起已有具體求職行動與面試，屬進行中的反向轉變。',miss:'確認行動是否在畫本卦前就已穩定持續（若是，應修正本卦）'},
+ {aw:false,q:'你累積的專業、收入或人脈，最近有沒有在增加或減少？',p:'',
+  sum:'做這行 20 年，人脈都還在，收入到年底都正常。',ev:'E0',src:'個案陳述',dir:'未見反轉',sug:'維持原狀',why:'個人既有成果與支撐仍在，未見反向變化。年底後收入可能中斷，可列為後續追蹤。',miss:'年底後的收入安排'},
+ {aw:true,q:'你所在的產業，最近整體需求或政策有什麼變化？',p:'這個消息是從哪裡得知的？',
+  sum:'聽說有些同業在找有經驗的人，但我不確定。',ev:'E1',src:'個案聽聞（未查證）',dir:'陰轉陽',sug:'潛在變動',why:'只有聽聞，沒有可確認的職缺數據或政策；方向可能為陰轉陽，但證據不足。',miss:'實際職缺或產業數據'},
+ {aw:false,q:'產業原有的市場或制度，最近有沒有明顯鬆動？',p:'',
+  sum:'',ev:'U',src:'—',dir:'—',sug:'資料不足',why:'訪談尚未談到這個面向。',miss:'產業結構是否變化',fu:['你觀察到同業的經營方式或市場有什麼不一樣嗎？','這些變化對你想走的方向有影響嗎？']},
+];
+const S=DEMO.map(()=>({analyzed:false,status:null,reason:''}));
+const $=id=>document.getElementById(id);
+function hexHTML(code,mv){let h='';for(let i=0;i<6;i++){const y=code[i]==='1';h+='<i class="'+(mv&&mv.includes(i)?'mv':'')+'">'+(y?'<u></u>':'<u></u><u></u>')+'</i>'}return h}
+function stTag(k,t){return '<span class="st '+k+'">'+t+'</span>'}
+const SUGK={'維持原狀':'keep','潛在變動':'pot','陰轉陽候選':'move','陽轉陰候選':'move','資料不足':'unk','未見直接關聯':'none','本卦待修正':'fix'};
+function render(){
+ $('lines').innerHTML=DEMO.map((d,i)=>{const y=BEN[i]==='1',s=S[i];return '<section class="line" id="L'+i+'"><div class="lh"><span class="pos">'+POS[i]+'爻</span><span class="pill">'+LAYER[i]+'層</span><span class="pill">本爻：'+(y?'陽 ⚊':'陰 ⚋')+'</span>'+(d.aw?'<span class="pill aw">覺察卡：個案有點選（值得追問）</span>':'')+'<span style="margin-left:auto">'+(s.status?stTag(STATUS.find(x=>x[0]===s.status)[0],'已確認：'+STATUS.find(x=>x[0]===s.status)[1]):stTag('none','尚未確認'))+'</span></div>'
+ +'<div class="lb"><dl class="def"><dt>爻位意義</dt><dd>'+PM[i]+'（讀爻辭用）</dd><dt>診斷方向</dt><dd>'+DX[i]+'（判斷陰陽用）</dd></dl>'
+ +'<div class="q"><small>AI 核心問題（依這位個案的問事生成）</small>'+d.q+(d.p?'<small>察其證：'+d.p+'</small>':'')+'</div>'
+ +'<textarea id="T'+i+'" placeholder="輸入個案回答摘要，或用作業系統語音輸入">'+d.sum+'</textarea>'
+ +'<div><button class="btn navy" data-an="'+i+'">AI 分析（示範）</button></div>'
+ +'<div class="ai'+(s.analyzed?' on':'')+'" id="A'+i+'"><h4>AI 判讀建議（僅供參考，不會自動帶入確認）</h4><table>'
+ +'<tr><td>證據等級</td><td class="ev">'+d.ev+'</td></tr><tr><td>資訊來源</td><td>'+d.src+'</td></tr><tr><td>轉變方向</td><td>'+d.dir+'</td></tr>'
+ +'<tr><td>建議</td><td>'+stTag(SUGK[d.sug]||'none',d.sug)+'</td></tr><tr><td>判讀理由</td><td>'+d.why+'</td></tr><tr><td>尚待確認</td><td>'+d.miss+'</td></tr>'
+ +(d.fu?'<tr><td>建議追問</td><td>'+d.fu.map(x=>'・'+x).join('<br>')+'</td></tr>':'')+'</table></div>'
+ +'<div class="conf" role="radiogroup" aria-label="諮詢師確認">'+STATUS.map(([k,t])=>'<label><input type="radio" name="c'+i+'" value="'+k+'"'+(s.status===k?' checked':'')+'>'+t+'</label>').join('')+'</div>'
+ +'<input type="text" id="R'+i+'" placeholder="判定理由（一句話即可）" value="'+(s.reason||'').replace(/"/g,'&quot;')+'">'
+ +'</div></section>'}).join('');
+ document.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{const i=+b.dataset.an;S[i].analyzed=true;$('A'+i).classList.add('on');overview()});
+ DEMO.forEach((d,i)=>{document.querySelectorAll('input[name=c'+i+']').forEach(r=>r.onchange=()=>{S[i].status=r.value;render();overview();seasonCheck()});$('R'+i).oninput=e=>{S[i].reason=e.target.value};$('T'+i).oninput=()=>{if(S[i].status||S[i].analyzed){S[i].analyzed=false;S[i].status=null;render();overview();seasonCheck();$('genMsg').innerHTML='<span class="warn">'+POS[i]+'爻的摘要改了，AI 判讀與確認已失效，請重新分析與確認。</span>'}}});
+}
+function overview(){
+ $('ov').innerHTML=DEMO.map((d,i)=>{const s=S[i],c=s.status?STATUS.find(x=>x[0]===s.status):null;return '<tr><td>'+POS[i]+'（'+LAYER[i]+'）</td><td>'+(BEN[i]==='1'?'陽':'陰')+'</td><td>'+(d.sum||'—')+'</td><td>'+(s.analyzed?d.ev+'<br><span class="note">'+d.src+'</span>':'—')+'</td><td>'+(s.analyzed?stTag(SUGK[d.sug]||'none',d.sug):'未分析')+'</td><td>'+(c?stTag(c[0],c[1]):stTag('none','尚未確認'))+'</td></tr>'}).join('');
+}
+function seasonCheck(){
+ const box=$('seasons');if(!box.dataset.init){box.innerHTML=Object.keys(LP).reverse().map(k=>'<div><b>'+k+'層</b>：目前 '+SEA[k]+' → 正在走向 <select data-l="'+k+'"><option value="">（未判斷）</option>'+Object.keys(SEASON).map(s=>'<option'+(s===SEA[k]?' value="'+s+'">維持'+s:'>'+s)+'</option>').join('')+'</select><div class="sc" id="sc'+k+'"></div></div>').join('');box.dataset.init=1;box.querySelectorAll('select').forEach(s=>s.onchange=seasonCheck)}
+ box.querySelectorAll('select').forEach(sel=>{const k=sel.dataset.l,to=sel.value,el=$('sc'+k);if(!to){el.innerHTML='';return}
+  const a=SEASON[SEA[k]],b=SEASON[to],need=[0,1].filter(j=>a[j]!==b[j]).map(j=>LP[k][j]);
+  const conf=LP[k].filter(i=>S[i].status==='move');
+  const same=need.length===conf.length&&need.every(i=>conf.includes(i));
+  el.innerHTML='<div class="note">換算：'+(need.length?need.map(i=>POS[i]+'爻需反轉').join('、')+(need.length===2?'（跳季，請逐爻確認）':''):'兩爻皆不變')+'</div>'+(same?'<div class="ok">與逐爻確認一致</div>':'<div class="warn">與逐爻確認不一致，請再確認</div>')});
+}
+$('gen').onclick=()=>{
+ const pend=S.map((s,i)=>s.status?null:POS[i]).filter(Boolean);
+ if(S.some(s=>s.status==='fix')){$('genMsg').innerHTML='<span class="warn">有爻標示「修正本卦」：請先回到「畫出此刻」修正天地人季節，原本的判讀會失效重來。</span>';return}
+ if(pend.length){$('genMsg').innerHTML='<span class="warn">還有 '+pend.join('、')+' 爻尚未確認。可以選「尚無法判斷」，系統會保留原陰陽。</span>';return}
+ $('genMsg').textContent='';
+ const mv=S.map((s,i)=>s.status==='move'?i:-1).filter(i=>i>=0);
+ const zhi=BEN.split('').map((c,i)=>mv.includes(i)?(c==='1'?'0':'1'):c).join('');
+ $('rBen').innerHTML=hexHTML(BEN,mv);$('rBenName').textContent=NAMES[BEN];$('rZhi').innerHTML=hexHTML(zhi);$('rZhiName').textContent=NAMES[zhi];
+ const sx=BEN.split('').map((c,i)=>c==='1'?(mv.includes(i)?9:7):(mv.includes(i)?6:8));
+ $('rSx').textContent='四象（初→上）：'+sx.join('・')+'　（6 老陰、7 少陽、8 少陰、9 老陽）';
+ $('rZhuxi').innerHTML='<b>傳統取辭（朱熹）：</b>'+zhuxi(BEN,mv);
+ const pot=S.map((s,i)=>s.status==='pot'||s.status==='unk'?POS[i]+'爻':'').filter(Boolean);
+ $('rNote').textContent=(mv.length?'':'本次諮詢尚未確認具有充分依據的陰陽方向性轉變。')+(pot.length?'潛在變動或待確認：'+pot.join('、')+'（本次保留原陰陽，列入追蹤，不代表已確認穩定）。':'')+' 變卦代表目前證據支持的可能情境，不是必然的結果。';
+ $('resultPanel').style.display='';$('resultPanel').scrollIntoView({behavior:'smooth'});
+};
+function zhuxi(b,mv){const n=mv.length,still=[0,1,2,3,4,5].filter(i=>!mv.includes(i));
+ return ['六爻皆不變：以本卦卦辭為主。','一爻變：以本卦'+POS[mv[0]]+'爻爻辭為主。','二爻變：以本卦'+POS[mv[0]]+'、'+POS[mv[1]]+'兩爻爻辭參看，以上面的'+POS[mv[1]]+'爻為主。','三爻變：以本卦與之卦卦辭參看，本卦為主。','四爻變：以之卦'+POS[still[0]]+'、'+POS[still[1]]+'兩不變爻參看，以下面的'+POS[still[0]]+'爻為主。','五爻變：以之卦'+POS[still[0]]+'爻（唯一不變爻）為主。',b==='111111'?'六爻皆變：乾卦以「用九」為主。':b==='000000'?'六爻皆變：坤卦以「用六」為主。':'六爻皆變：以之卦卦辭為主。'][n]+'　<span class="note">（傳統取辭、職涯主要變動因素、諮詢優先介入點三者可以不同）</span>'}
+$('modeTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#modeTabs button').forEach(x=>x.classList.toggle('on',x===b));$('freePanel').style.display=b.dataset.m==='free'?'':'none'};
+$('freeGo').onclick=()=>{S.forEach(s=>s.analyzed=true);render();overview();$('freeMsg').textContent='已把事實歸到六爻（示範）：二、三爻已足夠，五爻待確認，上爻資料不足。';$('L1').scrollIntoView({behavior:'smooth'})};
+$('benHex').innerHTML=hexHTML(BEN);$('benName').textContent=NAMES[BEN];
+render();overview();seasonCheck();
+</script></body></html>
