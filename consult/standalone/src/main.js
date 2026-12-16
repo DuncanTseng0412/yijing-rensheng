@@ -21,18 +21,18 @@ function errText(e) {
   if (c === "http_404") return "找不到這個模型名稱，請到「⚙ 設定」確認模型名稱。";
   return "這次 AI 沒有回應（可能是網路或服務問題），請按「重新試一次」。";
 }
+function whereHint() {
+  if (location.protocol === "file:") return "你是直接打開網頁檔，這樣 AI 接不上。請關掉這個頁面，改雙擊資料夾裡的「啟動易理人生」。";
+  if (typeof claude !== "undefined") return "這個視窗沒有提供 AI。請在 claude.ai 網頁或 Claude App 裡打開易理人生的連結；第一次會詢問是否允許使用 Claude，按「允許」即可。";
+  if (/^(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)) return "電腦上還沒有找到 AI 工具。請先雙擊「安裝AI工具」安裝並登入一個，再回來按「重新試一次」。";
+  return "請到右上角「⚙ 設定 → AI 來源」選一個 AI，或在設定裡填入 AI 金鑰。";
+}
 window.YJ_MANUAL = function (el, _prompt, retry, err) {
   if (!el) return;
-  const msg = errText(err);
+  const msg = errText(err) || whereHint();
   el.innerHTML =
-    '<div class="yjm">' +
-    (msg
-      ? '<p class="yjm-err">' + esc(msg) + "</p>"
-      : '<p class="yjm-lead">這台裝置還沒有接上 AI，所以解讀還沒產生。接上任一種，之後每一段都會直接寫好：</p>' +
-        '<ol class="yjm-steps"><li><b>用「啟動易理人生」開啟</b>，並在電腦上安裝一個 AI 工具：ChatGPT（Codex）、Gemini（Gemini CLI，免費）或 Claude（Claude Code）。</li>' +
-        "<li><b>在 Claude 裡開啟</b>這個程式，會直接用你的 Claude 帳號。</li>" +
-        "<li><b>到「⚙ 設定」填 AI 金鑰</b>：Claude、ChatGPT、Gemini 或其他相容服務。</li></ol>") +
-    '<div class="yjm-row"><button class="btn gold sm yjm-retry">重新試一次</button><button class="btn ghost sm yjm-help">怎麼安裝？</button></div></div>';
+    '<div class="yjm"><p class="yjm-lead"><b>解讀還沒產生：</b>' + esc(msg) + "</p>" +
+    '<div class="yjm-row"><button class="btn gold sm yjm-retry">重新試一次</button><button class="btn ghost sm yjm-help">怎麼接上 AI？</button></div></div>';
   el.querySelector(".yjm-retry").onclick = () => retry && retry();
   el.querySelector(".yjm-help").onclick = () => { const h = document.getElementById("help"); if (h) { h.classList.add("on"); const t = h.querySelector("#yjInstall"); if (t) t.scrollIntoView(); } };
 };
@@ -202,3 +202,14 @@ patchHelp();
 coverBagua();
 injectBackground();
 watchPrep();
+openWarn();
+function openWarn() {
+  if (location.protocol !== "file:") return;
+  const inZip = /\.zip[\\/]|\\temp\\|\/temp\//i.test(decodeURIComponent(location.pathname));
+  const d = document.createElement("div");
+  d.className = "yj-openwarn";
+  d.innerHTML = inZip
+    ? "<b>程式還在壓縮檔裡</b>：插畫卡與 AI 都無法使用。請先在下載的 ZIP 上按右鍵 →「全部解壓縮」，再到解壓後的資料夾雙擊「啟動易理人生」。"
+    : "<b>你是直接打開網頁檔</b>：AI 接不上。請關掉這個頁面，到資料夾裡雙擊「啟動易理人生」。";
+  document.body.prepend(d);
+}

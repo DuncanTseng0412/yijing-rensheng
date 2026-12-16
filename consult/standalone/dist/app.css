@@ -20,3 +20,5 @@
 .yj-bg textarea{min-height:76px}
 .yj-prep{display:inline-block;margin-left:8px;font:inherit;font-size:12.5px;padding:2px 10px;border-radius:999px;border:1px solid rgba(165,118,31,.5);background:rgba(255,252,244,.9);color:#8a5c14;cursor:pointer;vertical-align:middle}
 .yj-prep:disabled{opacity:.7;cursor:default;border-style:dashed}
+
+.yj-openwarn{position:sticky;top:0;z-index:60;background:#fff4e0;color:#5a3b12;border-bottom:1px solid #e6c38a;padding:10px 16px;font-size:15px;line-height:1.6;text-align:center}
