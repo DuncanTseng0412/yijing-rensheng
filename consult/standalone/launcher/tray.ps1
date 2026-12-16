@@ -10,6 +10,7 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $here   = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $here 'runtime.ps1')
 $server = Join-Path $here 'server.mjs'
 $mode   = if ($Lan) { 'lan' } else { 'pc' }
 $state  = Join-Path $env:TEMP ("yili-$mode.json")
@@ -30,26 +31,6 @@ if (-not $created) {
   else { [System.Windows.Forms.MessageBox]::Show("$title 已經在右下角執行中。", $title) | Out-Null }
   exit
 }
-
-# 需要 Node.js
-$node = (Get-Command node -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-if (-not $node) {
-  [System.Windows.Forms.MessageBox]::Show("這台電腦還沒有安裝 Node.js。`n`n按「確定」後會打開 Node.js 網站，請下載 LTS 版並安裝，裝好後再雙擊一次「啟動易理人生」。", $title, 'OK', 'Information') | Out-Null
-  Start-Process 'https://nodejs.org/'
-  exit
-}
-
-# 在背景啟動程式（不開視窗）
-if (Test-Path $state) { Remove-Item $state -Force }
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = $node
-$psi.Arguments = '"' + $server + '"' + $(if ($Lan) { ' --lan' } else { '' })
-$psi.WorkingDirectory = $here
-$psi.UseShellExecute = $false
-$psi.CreateNoWindow = $true
-$psi.EnvironmentVariables['YILI_NO_OPEN'] = '1'
-$psi.EnvironmentVariables['YILI_STATE_FILE'] = $state
-$proc = [System.Diagnostics.Process]::Start($psi)
 
 # 右下角圖示：圓底「易」字
 function New-YiIcon {
@@ -77,6 +58,32 @@ if ($Lan) { $miLan = $menu.Items.Add('手機平板連線網址…') }
 [void]$menu.Items.Add('-')
 $miQuit = $menu.Items.Add('退出')
 $icon.ContextMenuStrip = $menu
+
+# 內建的 Node.js（第一次使用時自動解壓，約十幾秒）
+$arch = Get-YiliArch
+if (-not (Test-Path (Join-Path $YiliRuntime "win-$arch\node.exe")) -and (Test-Path (Join-Path $YiliRuntime "node-win-$arch.zip"))) {
+  $icon.ShowBalloonTip(8000, $title, '第一次啟動，正在準備（約十幾秒）……', 'Info')
+  [System.Windows.Forms.Application]::DoEvents()
+}
+$node = $null
+try { $node = Get-YiliNode } catch {}
+if (-not $node) {
+  [System.Windows.Forms.MessageBox]::Show("找不到內建的 Node.js。`n`n請重新下載完整的易理人生（GitHub → Code → Download ZIP），在 ZIP 上按右鍵「全部解壓縮」後再試一次。", $title, 'OK', 'Warning') | Out-Null
+  $icon.Visible = $false; $icon.Dispose(); exit
+}
+Set-YiliPath $node
+
+# 在背景啟動程式（不開視窗）
+if (Test-Path $state) { Remove-Item $state -Force }
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $node
+$psi.Arguments = '"' + $server + '"' + $(if ($Lan) { ' --lan' } else { '' })
+$psi.WorkingDirectory = $here
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+$psi.EnvironmentVariables['YILI_NO_OPEN'] = '1'
+$psi.EnvironmentVariables['YILI_STATE_FILE'] = $state
+$proc = [System.Diagnostics.Process]::Start($psi)
 
 $script:url = $null
 $script:lanUrls = @()

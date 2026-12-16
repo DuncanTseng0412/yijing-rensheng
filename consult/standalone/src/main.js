@@ -127,7 +127,7 @@ function patchHelp() {
     "<tr><td>在 Claude 裡開啟</td><td>自動用你自己的 Claude 帳號產生，第一次按同意即可。</td></tr>" +
     "<tr><td>到「⚙ 設定」填 AI 金鑰</td><td>直接產生。可選 Claude、ChatGPT、Gemini（有免費額度）或其他相容服務；手機、平板外出時也能用。</td></tr></table>" +
     '<h3 id="yjInstall">電腦第一次安裝（只要做一次）</h3><ol>' +
-    "<li>安裝 Node.js：到 nodejs.org 下載 LTS 版安裝。</li>" +
+    "<li>Windows 不用另外安裝 Node.js（已內建，第一次使用時自動準備，約十幾秒）；Mac 請先到 nodejs.org 安裝 LTS 版。</li>" +
     "<li>雙擊「安裝AI工具」，選一個：ChatGPT（Codex，ChatGPT 帳號）、Gemini（Gemini CLI，Google 帳號<b>免費</b>）或 Claude（Claude Code）。裝好後依畫面登入一次。</li>" +
     "<li>之後雙擊「啟動易理人生」，瀏覽器會自動打開，解讀直接產生。Windows 不會出現黑色視窗，程式縮到螢幕右下角的「易」字圖示（看不到時按「^」展開）：雙擊圖示再打開；按右鍵可打開、看手機平板連線網址、<b>退出</b>。</li>" +
     "<li>不用時在右下角圖示按右鍵 →「退出」。退出後網頁上的插畫卡與解讀就無法載入，下次再雙擊「啟動易理人生」即可。Mac 則是關閉終端機視窗。</li></ol>" +

@@ -12,6 +12,11 @@ const TOOLS = [
   { key: "3", name: "Claude（Claude Code，用 Claude 帳號登入）", pkg: "@anthropic-ai/claude-code", bin: "claude", quit: "/exit" },
 ];
 const run = (cmd, args) => spawnSync(cmd, args, { stdio: "inherit", shell: WIN }).status === 0;
+// Windows 下載包附有 npm：AI 工具裝在易理人生資料夾的 runtime\ai 裡，不裝到系統
+const NPM = process.env.YILI_NPM, PREFIX = process.env.YILI_AI_PREFIX;
+const npm = (args) => NPM
+  ? spawnSync(process.execPath, [NPM, ...args, ...(PREFIX ? ["--prefix", PREFIX] : [])], { stdio: "inherit" }).status === 0
+  : run("npm", args);
 const mode = process.argv[2] === "remove" ? "remove" : "install";
 const rl = readline.createInterface({ input, output });
 
@@ -23,7 +28,7 @@ if (mode === "install") {
   const t = TOOLS.find((x) => x.key === a);
   if (!t) { console.log("\n  沒有選擇，已取消。"); rl.close(); process.exit(0); }
   console.log("\n  正在安裝 " + t.name + "，需要一點時間……\n");
-  if (!run("npm", ["install", "-g", t.pkg])) {
+  if (!npm(["install", "-g", t.pkg])) {
     console.log("\n  安裝沒有成功。請確認網路連線，或截圖給輝哥。");
   } else {
     console.log("\n  安裝完成！接下來會開啟 " + t.bin + "，請依畫面登入帳號。");
@@ -40,7 +45,7 @@ if (mode === "install") {
   const a = (await rl.question("\n  請輸入 1、2、3 或 4，然後按 Enter（直接按 Enter 取消）：")).trim();
   const list = a === "4" ? TOOLS : TOOLS.filter((x) => x.key === a);
   if (!list.length) console.log("\n  已取消。");
-  else { run("npm", ["uninstall", "-g", ...list.map((t) => t.pkg)]); console.log("\n  已移除。"); }
+  else { npm(["uninstall", "-g", ...list.map((t) => t.pkg)]); console.log("\n  已移除。"); }
   console.log("\n  易理人生本身沒有安裝任何東西：不再使用時，直接刪除整個資料夾即可。");
   console.log("  瀏覽器裡的設定與進度，可在瀏覽器「清除瀏覽資料」中清除。");
 }

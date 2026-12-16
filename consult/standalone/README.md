@@ -19,8 +19,12 @@
 
 ## 二、電腦第一次安裝（約 10 分鐘，只要做一次）
 
-1. **下載程式**：在 GitHub 頁面按「Code → Download ZIP」，解壓縮，打開 `consult/standalone` 資料夾。
-2. **安裝 Node.js**：到 <https://nodejs.org/> 下載 LTS 版並安裝（一路按「下一步」）。
+1. **下載程式**：
+   - 這個儲存庫是私人的：請先接受輝哥寄給你的 GitHub 邀請（要有 GitHub 帳號）。
+   - 打開 <https://github.com/DuncanTseng0412/yijing-rensheng>，按綠色的「Code」→「Download ZIP」。
+   - 在下載的 ZIP 上按右鍵 →「全部解壓縮」，打開 `consult/standalone` 資料夾。
+2. **不用另外安裝 Node.js**：Windows 版已經內建（一般電腦與 ARM 筆電都有），第一次使用時會自動準備，約十幾秒；不安裝到系統，刪掉資料夾就全部移除。
+   Mac 仍需先到 <https://nodejs.org/> 安裝 LTS 版。
 3. **安裝一個 AI 工具**（Windows 雙擊「安裝AI工具」，依畫面選擇；擇一即可）：
    | 選項 | 用什麼帳號 | 費用 |
    |---|---|---|
@@ -29,6 +33,7 @@
    | Claude（Claude Code） | Claude 帳號 | 需 Claude 付費方案 |
 
    安裝完會開啟該工具，請依畫面登入一次，再輸入 `/quit`（Claude Code 為 `/exit`）離開。
+   Windows 版的 AI 工具裝在易理人生資料夾的 `runtime/ai` 裡，不裝到系統。
    Mac 請雙擊「安裝AI工具.command」，選單相同。
 4. **開始使用**：雙擊「啟動易理人生」，瀏覽器會自動打開。
    Windows 不會出現黑色視窗，程式會縮到螢幕右下角（通知區域，必要時按「^」展開），圖示是深藍圓底的「易」字：
@@ -80,7 +85,7 @@
 
 ---
 
-## 七、目前測試狀態（1.0.14，2026-12-16）
+## 七、目前測試狀態（1.0.15，2026-12-16）
 
 | 項目 | 狀態 |
 |---|---|
