@@ -122,6 +122,7 @@ server.listen(LAN ? LAN_PORT : Number(process.env.YILI_PORT) || 0, LAN ? "0.0.0.
     console.log("  若 Windows 跳出防火牆提示，請選「允許」私人網路。");
   }
   console.log("  找到的 AI 工具：" + (tools.length ? tools.join("、") : "（沒有，請參考操作說明安裝 Gemini CLI、Codex 或 Claude Code）"));
+  console.log("  瀏覽器會自動打開；沒打開的話，把上面的網址複製到瀏覽器。");
   console.log("  使用完畢關閉這個視窗即可。\n");
   openBrowser(u);
 });

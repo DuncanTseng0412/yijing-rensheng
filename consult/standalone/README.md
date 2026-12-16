@@ -29,7 +29,7 @@
    | Claude（Claude Code） | Claude 帳號 | 需 Claude 付費方案 |
 
    安裝完會開啟該工具，請依畫面登入一次，再輸入 `/quit`（Claude Code 為 `/exit`）離開。
-   Mac 請在「終端機」輸入其中一行：`npm install -g @openai/codex`、`npm install -g @google/gemini-cli` 或 `npm install -g @anthropic-ai/claude-code`，再輸入 `codex`／`gemini`／`claude` 登入。
+   Mac 請雙擊「安裝AI工具.command」，選單相同。
 4. **開始使用**：雙擊「啟動易理人生」（Mac 為 `.command` 檔），瀏覽器會自動打開。
    第一次可到右上角「⚙ 設定 → AI 來源」確認：選「自動」，下方會列出找到的 AI 工具，可以選要用哪一個。
 
@@ -58,7 +58,7 @@
 
 ## 五、移除
 
-- **AI 工具**：Windows 雙擊「移除AI工具」選擇要移除的項目；Mac 在終端機輸入 `npm uninstall -g @openai/codex @google/gemini-cli @anthropic-ai/claude-code`。不會刪除你的 ChatGPT、Google、Claude 帳號。
+- **AI 工具**：雙擊「移除AI工具」（Mac 為 `.command`）選擇要移除的項目。不會刪除你的 ChatGPT、Google、Claude 帳號。
 - **易理人生本身**：沒有安裝任何東西，直接刪除整個資料夾即可。
 - **瀏覽器裡的設定與進度**：在瀏覽器「清除瀏覽資料」中清除。
 
