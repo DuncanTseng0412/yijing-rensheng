@@ -1,6 +1,6 @@
 // 組裝易理人生獨立版：node consult/standalone/build.mjs
 // 需要 esbuild（npm i -D esbuild）。輸出到 consult/standalone/dist/
-// 木子的原始碼（consult/muse/client/src）不修改；只在打包時對 legacy.ts 做三處小補丁，
+// 獨立版在打包時對 legacy.ts 套用相容補丁，
 // 讓「沒有 AI 時」說明怎麼接上 AI 並可重新試一次，而不是只顯示「解讀暫時沒寫出來」。
 import { build } from "esbuild";
 import fs from "node:fs";
@@ -15,8 +15,8 @@ const DIST = path.join(HERE, "dist");
 const PATCHES = [
   // 1. 段落解讀：沒有接上 AI 時不重試，直接說明怎麼接上
   [
-    "catch(e){if(!force){setTimeout(()=>runAI(k,true,idk),1500);return}",
-    "catch(e){if(window.YJ_MANUAL&&e&&(e.code==='no_ai'||e.code==='no_key')){if($('ais-'+idk))$('ais-'+idk).textContent='';window.YJ_MANUAL($('aio-'+idk),'',()=>runAI(k,true,idk),e.code==='no_key'?e:null);return}if(!force){setTimeout(()=>runAI(k,true,idk),1500);return}",
+    "catch(e){if(aiSig(k)!==sig)return;if(!force){setTimeout(()=>{if(aiSig(k)===sig)runAI(k,true,idk)},1500);return}",
+    "catch(e){if(aiSig(k)!==sig)return;if(window.YJ_MANUAL&&e&&(e.code==='no_ai'||e.code==='no_key')){if($('ais-'+idk))$('ais-'+idk).textContent='';window.YJ_MANUAL($('aio-'+idk),'',()=>runAI(k,true,idk),e.code==='no_key'?e:null);return}if(!force){setTimeout(()=>{if(aiSig(k)===sig)runAI(k,true,idk)},1500);return}",
   ],
   // 2. 段落解讀：AI 失敗時說明原因，並可重新試一次
   [
@@ -25,8 +25,8 @@ const PATCHES = [
   ],
   // 3. 繼續追問：沒有 AI 或失敗時，在對話下方說明原因，可重新送出
   [
-    "catch(e){item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
-    "catch(e){if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
+    "catch(e){if(!st.deepThread.includes(item)){deepBusy=false;$('deepGo').disabled=false;return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
+    "catch(e){if(!st.deepThread.includes(item)){deepBusy=false;$('deepGo').disabled=false;return}if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
   ],
   // 4.（已併入 legacy.ts 的 fmt：【諮詢師建議】標題顯示為「名稱＋建議」）
   // 5.（已不需要：報告的諮詢師建議另列一區）
