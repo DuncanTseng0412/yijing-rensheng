@@ -25,11 +25,12 @@ const store = openStore();
 const TIMEOUT_MS = 240000;
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".webp": "image/webp", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 
-// 支援的 AI 工具：提示詞一律從標準輸入送進去，不放在指令列上
+// 支援的 AI 工具（依優先順序，Claude 為主）：提示詞一律從標準輸入送進去，不放在指令列上
 const TOOLS = {
-  gemini: { bin: "gemini", args: () => ["-p", "請完整依照下列指示，用繁體中文回答，只輸出解讀內容本身："] },
-  codex: { bin: "codex", args: (out) => ["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--output-last-message", out, "-"], lastMessageFile: true },
   claude: { bin: "claude", args: () => ["-p", "--output-format", "text"] },
+  codex: { bin: "codex", args: (out) => ["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--output-last-message", out, "-"], lastMessageFile: true },
+  // Google 從 2026-06-18 起不再讓個人帳號使用 Gemini CLI，所以排最後；新版在不信任的資料夾會直接拒絕執行，這裡只在自己建立的空資料夾裡跑
+  gemini: { bin: "gemini", args: () => ["-p", "請完整依照下列指示，用繁體中文回答，只輸出解讀內容本身："], env: { GEMINI_CLI_TRUST_WORKSPACE: "true" } },
 };
 
 function which(bin) {
@@ -45,6 +46,17 @@ async function detect() {
   return found;
 }
 
+// 從工具自己的錯誤訊息判斷原因，畫面才能告訴使用者該做什麼
+export function reason(msg) {
+  const m = String(msg || "");
+  if (/IneligibleTier|UNSUPPORTED_CLIENT|not eligible for Gemini|no longer supported for/i.test(m)) return "tool_retired";
+  if (/not logged in|please run \/login|codex login|set an auth method|unauthorized|\b401\b|invalid authentication|(token|session)[^.\n]{0,30}(expired|revoked)|sign in again|api key not valid/i.test(m)) return "tool_login";
+  if (/usage limit|rate.?limit|hit your [^.\n]{0,20}limit|limit reached|quota|\b429\b|credit balance|RESOURCE_EXHAUSTED/i.test(m)) return "tool_quota";
+  if (/requires a newer version|please (update|upgrade)|needs an update/i.test(m)) return "tool_outdated";
+  if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|fetch failed|error sending request/i.test(m)) return "tool_network";
+  return "tool_failed";
+}
+
 const q = (s) => (/[\s"&|<>^()]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
 function runTool(name, prompt) {
   return new Promise((resolve, reject) => {
@@ -53,9 +65,10 @@ function runTool(name, prompt) {
     const out = path.join(work, "last.txt");
     const args = t.args(out);
     // Windows 上 npm 安裝的工具是 .cmd，需經由命令列執行；參數都是固定字串，提示詞走標準輸入
+    const env = { ...process.env, ...t.env };
     const child = WIN
-      ? spawn([t.bin, ...args].map(q).join(" "), { cwd: work, shell: true, windowsHide: true })
-      : spawn(t.bin, args, { cwd: work, windowsHide: true });
+      ? spawn([t.bin, ...args].map(q).join(" "), { cwd: work, env, shell: true, windowsHide: true })
+      : spawn(t.bin, args, { cwd: work, env, windowsHide: true });
     let stdout = "", stderr = "", done = false;
     const finish = (fn) => { if (done) return; done = true; clearTimeout(timer); try { fs.rmSync(work, { recursive: true, force: true }); } catch (e) {} fn(); };
     const timer = setTimeout(() => { try { child.kill(); } catch (e) {} finish(() => reject({ code: "timeout" })); }, TIMEOUT_MS);
@@ -66,7 +79,7 @@ function runTool(name, prompt) {
       let text = stdout;
       if (t.lastMessageFile) { try { text = fs.readFileSync(out, "utf8"); } catch (e) {} }
       text = String(text).trim();
-      finish(() => (code === 0 && text ? resolve(text) : reject({ code: "tool_failed", message: (stderr || stdout).slice(-600) })));
+      finish(() => { if (code === 0 && text) return resolve(text); const all = (stderr + "\n" + stdout).trim(); reject({ code: reason(all), message: all.slice(-600) || "沒有任何回應（結束代碼 " + code + "）" }); });
     });
     child.stdin.on("error", () => {});
     child.stdin.end(prompt);

@@ -259,7 +259,8 @@ export function mountRecords() {
   if (!ON) return;
   const btn = (id, cls, text, fn) => { const b = document.createElement("button"); b.type = "button"; b.id = id; b.className = cls + " yjr-hide"; b.textContent = text; b.onclick = fn; return b; };
   $("startBtn").insertAdjacentElement("afterend", btn("yjrHome", "btn ghost", "個案紀錄", showList));
-  $("clientBtn").insertAdjacentElement("beforebegin", btn("yjrTop", "gear", "個案紀錄", showList));
+  const top = btn("yjrTop", "gear", "", showList); top.title = "個案紀錄"; top.setAttribute("aria-label", "個案紀錄");
+  top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>紀錄</span>'; $("clientBtn").insertAdjacentElement("beforebegin", top);
   $("newq").insertAdjacentElement("afterend", btn("yjrNext", "btn ghost sm", "換下一位個案", () => choose("new")));
   const c = btn("yjrChip", "yjr-chip", "", () => { if (problem) tick(); else if (CASE) showCase(CASE.id); else choose("attach"); }); $("clientBtn").parentElement.prepend(c);
   $("privDel").textContent = "備份或刪除個案紀錄";

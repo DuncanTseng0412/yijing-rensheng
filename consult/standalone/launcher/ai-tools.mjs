@@ -8,8 +8,8 @@ import { stdin as input, stdout as output } from "node:process";
 const WIN = process.platform === "win32";
 const TOOLS = [
   { key: "1", name: "ChatGPT（Codex，用 ChatGPT 帳號登入）", pkg: "@openai/codex", bin: "codex", quit: "/quit" },
-  { key: "2", name: "Gemini（Gemini CLI，用 Google 帳號免費登入）", pkg: "@google/gemini-cli", bin: "gemini", quit: "/quit" },
-  { key: "3", name: "Claude（Claude Code，用 Claude 帳號登入）", pkg: "@anthropic-ai/claude-code", bin: "claude", quit: "/exit" },
+  { key: "2", name: "Gemini（Gemini CLI，只限公司授權；Google 已停止個人帳號使用）", pkg: "@google/gemini-cli", bin: "gemini", quit: "/quit" },
+  { key: "3", name: "Claude（Claude Code，用 Claude 付費方案登入，建議）", pkg: "@anthropic-ai/claude-code", bin: "claude", quit: "/exit" },
 ];
 const run = (cmd, args) => spawnSync(cmd, args, { stdio: "inherit", shell: WIN }).status === 0;
 // Windows 下載包附有 npm：AI 工具裝在易理人生資料夾的 runtime\ai 裡，不裝到系統

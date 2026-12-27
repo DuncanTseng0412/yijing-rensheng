@@ -1,5 +1,5 @@
 // 重拍《快速上手》截圖：先在 consult/standalone 執行 npm run build，再執行 node docs/快速上手/shots.cjs（需要 Playwright）
-// AI 用假的 gemini 指令回示範文字，不會連網，也不含真實個案。
+// AI 用假的 claude 指令回示範文字，不會連網，也不含真實個案。
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path");
@@ -22,8 +22,8 @@ const pick = [["六爻定義", "lines"], ["「結果總覽」，給諮詢師", "
 
 (async () => {
   fs.mkdirSync(BIN); fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(BIN, "gemini"), `#!${process.execPath}\nconst A=${JSON.stringify(A)},P=${JSON.stringify(pick)};let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=P.find(x=>s.includes(x[0]));process.stdout.write(k?A[k[1]]:"示範文字")});`, { mode: 0o755 });
-  const srv = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs")], { env: { ...process.env, PATH: BIN + ":" + process.env.PATH, YILI_NO_OPEN: "1", YILI_STATE_FILE: STATE, YILI_DATA_DIR: DATA, YILI_PORT: "39310" }, stdio: "ignore" });
+  fs.writeFileSync(path.join(BIN, "claude"), `#!${process.execPath}\nconst A=${JSON.stringify(A)},P=${JSON.stringify(pick)};let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=P.find(x=>s.includes(x[0]));process.stdout.write(k?A[k[1]]:"示範文字")});`, { mode: 0o755 });
+  const srv = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs")], { env: { ...process.env, PATH: BIN + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: STATE, YILI_DATA_DIR: DATA, YILI_PORT: "39310" }, stdio: "ignore" });
   const b = await chromium.launch();
   try {
     while (!fs.existsSync(STATE)) await new Promise((r) => setTimeout(r, 50));
@@ -44,7 +44,7 @@ const pick = [["六爻定義", "lines"], ["「結果總覽」，給諮詢師", "
     await p.click('[data-yn="3"][data-v="move"]'); await p.click('[data-yn="4"][data-v="move"]'); await top("#dxL3", 210); await shot("07-lines");
     await p.click("#awNext"); await p.waitForTimeout(500); await shot("08-bian");
     await p.click("#awNext"); await p.waitForFunction(() => window.YJ_APP.st && /還沒有一起確認/.test(document.querySelector("#readbox").innerText), null, { timeout: 15000 }); await shot("09-read");
-    await p.evaluate(() => [...document.querySelectorAll("button")].find((x) => /4\s*結果總覽/.test(x.innerText)).click()); await p.waitForFunction(() => /三個卦連起來看/.test(document.body.innerText)); await top(".sm-cols", 190); await shot("10-sum"); await top(".sm-sum", 420); await shot("11-sum2");
+    await p.evaluate(() => [...document.querySelectorAll("#tabs button")].find((x) => /總覽/.test(x.innerText)).click()); await p.waitForFunction(() => /三個卦連起來看/.test(document.body.innerText)); await top(".sm-cols", 190); await shot("10-sum"); await top(".sm-sum", 420); await shot("11-sum2");
     await p.click("#deepBtn"); await p.fill("#deepQ", "我可以主動約主管談嗎？"); await p.click("#deepGo"); await p.waitForFunction(() => /至臨/.test(document.body.innerText)); await shot("12-deep"); await p.click("#deepClose");
     await p.evaluate(() => [...document.querySelectorAll("button")].find((x) => x.offsetParent && x.innerText.includes("匯出諮詢報告")).click()); await shot("13-report");
     await p.waitForTimeout(1600); await p.reload(); await p.waitForSelector("#yjrTop"); await p.waitForTimeout(800); await p.click("#yjrTop"); await p.waitForSelector(".yjr-case");

@@ -49,3 +49,15 @@ test("寫入失敗回報錯誤", async (t) => {
   const a = await start(t); fs.writeFileSync(path.join(a.dir, "個案"), "擋住資料夾");
   const r = await a.api("POST", "/api/records/case", { code: "A1" }); assert.equal(r.status, 500); assert.equal(r.body.code, "write_failed");
 });
+test("AI 工具失敗時分辨原因，Gemini 帶信任設定", { skip: process.platform === "win32" }, async (t) => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "yili-bin-"));
+  const fake = (n, body) => fs.writeFileSync(path.join(bin, n), "#!/bin/sh\ncat >/dev/null\n" + body, { mode: 0o755 });
+  fake("codex", 'echo "Error: Not logged in. Run codex login or set CODEX_API_KEY." >&2; exit 1');
+  fake("claude", 'echo "Claude usage limit reached"; exit 1');
+  fake("gemini", 'if [ "$GEMINI_CLI_TRUST_WORKSPACE" = true ]; then echo 好; else exit 55; fi');
+  const old = process.env.PATH; process.env.PATH = bin + ":/usr/bin:/bin"; let a; try { a = await start(t); } finally { process.env.PATH = old; }
+  assert.deepEqual((await a.api("GET", "/api/tools")).body.tools, ["claude", "codex", "gemini"]);
+  const ask = async (tool) => (await a.api("POST", "/api/ai", { tool, prompt: "你好" })).body;
+  const x = await ask("codex"); assert.equal(x.code, "tool_login"); assert.match(x.message, /Not logged in/);
+  assert.equal((await ask("claude")).code, "tool_quota"); assert.equal((await ask("gemini")).text, "好");
+});
