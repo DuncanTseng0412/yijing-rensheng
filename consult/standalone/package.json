@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node launcher/server.mjs",
-    "test": "node --test test/records.test.mjs test/server.test.mjs"
+    "test": "node --test test/data.test.mjs test/records.test.mjs test/server.test.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
