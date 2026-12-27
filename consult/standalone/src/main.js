@@ -27,6 +27,10 @@ function errText(e) {
   if (c === "no_key") return "還沒有填 AI 金鑰。請到「⚙ 設定」填入金鑰，或改選「自動」並用「易理人生」開啟。";
   if (c === "tool_missing") return "電腦上找不到選定的 AI 工具。請確認已經安裝，或到「⚙ 設定」換一個。";
   if (c === "tools_failed") return "電腦上的 AI 工具都沒有成功。" + e.tools.map((t) => (TOOLSHORT[t.tool] || t.tool) + "：" + (TOOLWHY[t.code] || TOOLWHY.tool_failed)).join("　") + relogin();
+  if (c === "not_granted") return "還沒有允許使用 Claude。請重新整理這個頁面，跳出詢問時按「允許」。";
+  if (c === "sampling_disabled") return "這個 Claude 帳號目前不能在頁面裡使用 AI，請換一個帳號，或改用電腦版。";
+  if (c === "rate_limited") return "Claude 的使用額度暫時用完，或使用太頻繁。請過一陣子再按「重新試一次」。";
+  if (c === "session_expired") return "Claude 的登入已過期，請重新登入後再打開連結。";
   if (c === "timeout") return "AI 工具回應太久，已經停止。請按「重新試一次」。";
   if (c === "http_401" || c === "http_403") return "AI 金鑰無效或沒有權限，請到「⚙ 設定」檢查。";
   if (c === "http_429") return "AI 服務目前使用太頻繁或額度已用完，請稍後再按「重新試一次」。";
