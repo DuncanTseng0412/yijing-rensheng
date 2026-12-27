@@ -251,13 +251,15 @@ $timer.add_Tick({
 })
 $timer.Start()
 
-# 桌面捷徑還指著別的資料夾（多半是舊版）時，問一次要不要改成這一份
+# 桌面捷徑還指著別的資料夾（多半是舊版）時，直接改成這一份並告知；不然下次從捷徑又會打開舊版
 try {
   $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '易理人生.lnk'
   if (Test-Path $lnk) {
     $to = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
-    if ($to -ne (Join-Path $root '易理人生.bat') -and (Test-FirstAsk 'link')) {
-      if ([System.Windows.Forms.MessageBox]::Show("桌面的「易理人生」捷徑還指向另一個資料夾（多半是舊版）。`n`n要改成打開這一份（$version）嗎？", $title, 'YesNo', 'Question') -eq 'Yes') { New-DesktopLink $true }
+    if ($to -ne (Join-Path $root '易理人生.bat')) {
+      [void](Test-FirstAsk 'link')
+      New-DesktopLink $true
+      [System.Windows.Forms.MessageBox]::Show("桌面的「易理人生」捷徑原本指向另一個資料夾，已改成打開這一份（$version）。", $title) | Out-Null
     }
   }
 } catch {}

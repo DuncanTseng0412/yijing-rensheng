@@ -31,6 +31,7 @@ function errText(e) {
   if (c === "sampling_disabled") return "這個 Claude 帳號目前不能在頁面裡使用 AI，請換一個帳號，或改用電腦版。";
   if (c === "rate_limited") return "Claude 的使用額度暫時用完，或使用太頻繁。請過一陣子再按「重新試一次」。";
   if (c === "session_expired") return "Claude 的登入已過期，請重新登入後再打開連結。";
+  if (c === "bad_token") return "易理人生已經重新啟動，這是之前留下的舊分頁，所以接不上 AI。請關掉這個分頁，改用新打開的那一頁（或雙擊右下角的「易」圖示）。";
   if (c === "timeout") return "AI 工具回應太久，已經停止。請按「重新試一次」。";
   if (c === "http_401" || c === "http_403") return "AI 金鑰無效或沒有權限，請到「⚙ 設定」檢查。";
   if (c === "http_429") return "AI 服務目前使用太頻繁或額度已用完，請稍後再按「重新試一次」。";
