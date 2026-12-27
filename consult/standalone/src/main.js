@@ -220,6 +220,10 @@ function coverBagua() {
   wrap.innerHTML = '<div class="yj-glow"></div>' + BAGUA_RING;
   vis.appendChild(wrap);
   vis.classList.add("yj-has-cover");
+  const ver = document.createElement("small");
+  ver.className = "yj-ver";
+  ver.textContent = "版本 " + (document.querySelector("meta[name=yj-version]") || {}).content;
+  document.querySelector("#p-home").appendChild(ver);
 }
 
 /* ---------- 啟動 ---------- */

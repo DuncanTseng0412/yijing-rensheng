@@ -390,3 +390,4 @@ main{max-width:1184px}
 .yjr-cards img{border-radius:8px}
 @media(max-width:480px){.page .nav{gap:7px;padding-inline:8px}.page .nav>.btn{padding-inline:10px;letter-spacing:0}.page .nav>.btn.gold{flex:1 1 0;min-width:0;padding-inline:4px}}
 @media(max-width:374px){.page .nav>.btn{font-size:15px}}
+.yj-ver{display:block;margin-top:26px;font-size:14px;color:var(--sub)}

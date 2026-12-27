@@ -15,6 +15,7 @@ import { openStore } from "./records.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(HERE, "..", "dist");
+let VERSION = ""; try { VERSION = JSON.parse(fs.readFileSync(path.join(HERE, "..", "version.json"), "utf8")).version; } catch (e) {}
 const WIN = process.platform === "win32";
 // 「允許手機、平板連線」模式：同一個 Wi-Fi 下的手機輸入電腦顯示的網址即可使用，配對碼改為好輸入的 6 位數字
 const LAN = process.argv.includes("--lan") || process.env.YILI_LAN === "1";
@@ -191,7 +192,7 @@ server.on("listening", async () => {
   console.log("  瀏覽器會自動打開；沒打開的話，把上面的網址複製到瀏覽器。");
   console.log("  使用完畢關閉這個視窗即可。\n");
   if (process.env.YILI_STATE_FILE) {
-    try { fs.writeFileSync(process.env.YILI_STATE_FILE, JSON.stringify({ url: u, lan: LAN ? lanUrls() : [], tools, dataDir: store.dir }), "utf8"); } catch (e) {}
+    try { fs.writeFileSync(process.env.YILI_STATE_FILE, JSON.stringify({ url: u, lan: LAN ? lanUrls() : [], tools, dataDir: store.dir, root: path.join(HERE, ".."), version: VERSION }), "utf8"); } catch (e) {}
   }
   openBrowser(u);
 });
