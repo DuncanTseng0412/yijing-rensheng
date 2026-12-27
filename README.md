@@ -7,7 +7,7 @@
 
 1. 接受輝哥寄給你的 GitHub 邀請（要有 GitHub 帳號）。
 2. 在本頁按綠色的「Code」→「Download ZIP」，在 ZIP 上按右鍵 →「全部解壓縮」。
-3. 打開 `consult/standalone`：先雙擊「安裝AI工具」選一個並登入，再雙擊「啟動易理人生」。Windows 不用另外安裝 Node.js。
+3. 打開 `consult/standalone`：雙擊「易理人生.bat」，第一次會詢問要不要安裝 AI 工具；之後程式常駐在螢幕右下角。Windows 不用另外安裝 Node.js。
 4. 詳細說明：`consult/standalone/README.md`，或同資料夾的《易理人生_快速上手》PDF。
 
 ## 功能

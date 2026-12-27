@@ -65,6 +65,11 @@ const PATCHES = [
     "在【機會與留意】點出影響",
     "在【需要留意】點出影響",
   ],
+  // 18.～21. 個案紀錄（src/records.js）：接續舊紀錄時帶回當時的解讀，並提供讀取目前內容的介面
+  ["let AIC={};const busy={};", "let AIC=window.YJ_AIC0||{};const busy={};"],
+  ["let sumP=null,sumData=null;", "let sumP=null,sumData=window.YJ_SUM0||null;"],
+  ["const PRIV_TXT=", "const PRIV_TXT=window.YJ_PRIV_TXT||"],
+  ["window.runAI = runAI;", "window.YJ_APP={st,G,POS,snapshot,seaComplete,ben,hu,bian,catName,dxSent,fmt,reportText,aic:()=>AIC,sum:()=>sumData};window.runAI = runAI;"],
   // 17. 讓「加入我的準備」按鈕能寫進同一份清單（依問事分類保存）
   [
     "function prepText(){",
@@ -129,7 +134,7 @@ const theme = fs.readFileSync(path.join(MUSE, "theme.css"), "utf8");
 fs.writeFileSync(path.join(TMP, "theme.css"), theme.replace('@import "tailwindcss";', '@import "tailwindcss" source("../../muse/client/src");'));
 const twBin = path.join(HERE, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs");
 execFileSync(process.execPath, [twBin, "-i", path.join(TMP, "theme.css"), "-o", path.join(TMP, "tw.css"), "--minify"], { cwd: HERE, stdio: "inherit" });
-fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") : ""));
+fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "records.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") : ""));
 
 for (const f of fs.readdirSync(path.join(MUSE, "assets"))) {
   if (f.endsWith(".webp")) fs.copyFileSync(path.join(MUSE, "assets", f), path.join(DIST, "assets", f));

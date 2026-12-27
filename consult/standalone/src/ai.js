@@ -2,7 +2,7 @@
 // 不綁任何一家 AI：
 //   1. 在 Claude 裡開啟 → 用開啟者自己的 Claude 帳號（claude.use("sample")）
 //   2. 設定裡填了金鑰 → Claude / ChatGPT / Gemini / 通用格式 直接產生
-//   3. 用「啟動易理人生」打開（本機啟動器）→ 呼叫電腦上已登入的 AI 工具（Gemini CLI / Codex / Claude Code）
+//   3. 用「易理人生.bat」打開（本機啟動器）→ 呼叫電腦上已登入的 AI 工具（Gemini CLI / Codex / Claude Code）
 //   4. 都沒有 → 丟出 {code:"no_ai"}，畫面說明怎麼接上 AI（不提供複製貼回）
 const KEY = "yjrs-ai-provider-v1";
 export const PROVIDERS = {
@@ -72,7 +72,7 @@ async function viaKey(c, prompt) {
 }
 
 /* ---------- 本機啟動器 ---------- */
-function token() {
+export function token() {
   try {
     const t = new URLSearchParams(location.search).get("t");
     if (t) sessionStorage.setItem("yj-token", t);

@@ -1,4 +1,4 @@
-// 易理人生・安裝／移除 AI 工具（由「安裝AI工具」「移除AI工具」呼叫）
+// 易理人生・安裝／移除 AI 工具（Windows 由右下角圖示的選單、Mac 由「安裝AI工具」「移除AI工具」呼叫）
 // 用法：node launcher/ai-tools.mjs install | remove
 // 中文選單放在這裡而不是 .bat 裡，因為 Windows 命令視窗讀含中文的 .bat 容易漏行或亂碼。
 import { spawnSync } from "node:child_process";
@@ -36,7 +36,7 @@ if (mode === "install") {
     await rl.question("\n  準備好了請按 Enter：");
     rl.close();
     run(t.bin, []);
-    console.log("\n  完成。之後雙擊「啟動易理人生」即可使用。");
+    console.log("\n  完成。回到易理人生的畫面，按「重新試一次」即可使用。");
   }
 } else {
   console.log("  這裡可以移除先前安裝的 AI 工具（不會刪除你的 ChatGPT、Google、Claude 帳號）：\n");

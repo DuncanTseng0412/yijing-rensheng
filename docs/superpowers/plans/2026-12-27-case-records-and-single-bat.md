@@ -18,7 +18,7 @@
 - 存檔失敗時畫面要明說 → Task 2
 
 ## Tasks
-- [ ] **Task 1 存檔層與 API**：`launcher/records.mjs`（`openStore(dir)`）、`launcher/server.mjs`；測試 `test/records.test.mjs`、`test/server.test.mjs`
-- [ ] **Task 2 畫面**：`src/records.js`、`src/records.css`、`src/main.js`、`build.mjs`；測試 `test/e2e.cjs`
-- [ ] **Task 3 單一 .bat 與右下角選單**：`易理人生.bat`、`launcher/tray.ps1`、`launcher/ai-tools.ps1`；以 PowerShell 語法剖析檢查
-- [ ] **Task 4 說明與版本**：README、CHANGELOG、操作說明、version 1.2.0-beta.1
+- [x] **Task 1 存檔層與 API**：`launcher/records.mjs`（`openStore(dir)`）、`launcher/server.mjs`；測試 `test/records.test.mjs`、`test/server.test.mjs`
+- [x] **Task 2 畫面**：`src/records.js`、`src/records.css`、`src/main.js`、`build.mjs`；測試 `test/e2e.cjs`
+- [x] **Task 3 單一 .bat 與右下角選單**：`易理人生.bat`、`launcher/tray.ps1`、`launcher/ai-tools.ps1`；以 PowerShell 語法剖析檢查
+- [x] **Task 4 說明與版本**：README、CHANGELOG、操作說明、version 1.2.0-beta.1
