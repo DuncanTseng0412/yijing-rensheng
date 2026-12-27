@@ -61,3 +61,21 @@ test("AI 工具失敗時分辨原因，Gemini 帶信任設定", { skip: process.
   const x = await ask("codex"); assert.equal(x.code, "tool_login"); assert.match(x.message, /Not logged in/);
   assert.equal((await ask("claude")).code, "tool_quota"); assert.equal((await ask("gemini")).text, "好");
 });
+
+test("Claude 用乾淨模式執行；舊版不認得參數時改用原本的方式", { skip: process.platform === "win32" }, async () => {
+  const fs = await import("node:fs"), os = await import("node:os"), path = await import("node:path"), { spawn } = await import("node:child_process"), { fileURLToPath } = await import("node:url"), assert = (await import("node:assert/strict")).default;
+  const run = async (script, port) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "yili-cli-")), state = path.join(dir, "s.json");
+    fs.writeFileSync(path.join(dir, "claude"), "#!/bin/sh\ncat >/dev/null\n" + script, { mode: 0o755 });
+    const child = spawn(process.execPath, [fileURLToPath(new URL("../launcher/server.mjs", import.meta.url))], { env: { ...process.env, PATH: dir + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: path.join(dir, "d"), YILI_PORT: String(port) }, stdio: "ignore" });
+    try {
+      for (let i = 0; i < 200 && !(fs.existsSync(state) && fs.readFileSync(state, "utf8")); i++) await new Promise((r) => setTimeout(r, 50));
+      const u = new URL(JSON.parse(fs.readFileSync(state, "utf8")).url);
+      const r = await fetch(u.origin + "/api/ai", { method: "POST", headers: { "x-yj-token": u.searchParams.get("t") }, body: JSON.stringify({ tool: "claude", prompt: "測試" }) });
+      return (await r.json()).text;
+    } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  };
+  const [now, old] = await Promise.all([run('echo "$*"', 39461), run('case "$*" in *safe-mode*) echo "error: unknown option" >&2; exit 1;; esac; echo "$*"', 39462)]);
+  assert.match(now, /--safe-mode --no-session-persistence/);
+  assert.equal(old, "-p --output-format text");
+});

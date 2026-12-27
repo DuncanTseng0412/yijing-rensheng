@@ -27,7 +27,9 @@ const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
 
 // 支援的 AI 工具（依優先順序，Claude 為主）：提示詞一律從標準輸入送進去，不放在指令列上
 const TOOLS = {
-  claude: { bin: "claude", args: () => ["-p", "--output-format", "text"] },
+  // safe-mode：不載入使用者自己的外掛、hook、技能與個人設定，免得混進解讀；no-session-persistence：個案內容不留在 Claude 的對話紀錄。
+  // 舊版不認得這些參數時，改用 plain 再跑一次
+  claude: { bin: "claude", args: () => ["-p", "--output-format", "text", "--safe-mode", "--no-session-persistence"], plain: () => ["-p", "--output-format", "text"] },
   codex: { bin: "codex", args: (out) => ["exec", "--skip-git-repo-check", "--sandbox", "read-only", "--output-last-message", out, "-"], lastMessageFile: true },
   // Google 從 2026-06-18 起不再讓個人帳號使用 Gemini CLI，所以排最後；新版在不信任的資料夾會直接拒絕執行，這裡只在自己建立的空資料夾裡跑
   gemini: { bin: "gemini", args: () => ["-p", "請完整依照下列指示，用繁體中文回答，只輸出解讀內容本身："], env: { GEMINI_CLI_TRUST_WORKSPACE: "true" } },
@@ -58,12 +60,21 @@ export function reason(msg) {
 }
 
 const q = (s) => (/[\s"&|<>^()]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s);
-function runTool(name, prompt) {
+const oldCli = new Set();
+async function runTool(name, prompt) {
+  try { return await runOnce(name, prompt); }
+  catch (e) {
+    if (!TOOLS[name].plain || oldCli.has(name) || !/unknown option/i.test(e.message || "")) throw e;
+    oldCli.add(name);
+    return runOnce(name, prompt);
+  }
+}
+function runOnce(name, prompt) {
   return new Promise((resolve, reject) => {
     const t = TOOLS[name];
     const work = fs.mkdtempSync(path.join(os.tmpdir(), "yili-"));
     const out = path.join(work, "last.txt");
-    const args = t.args(out);
+    const args = oldCli.has(name) ? t.plain() : t.args(out);
     // Windows 上 npm 安裝的工具是 .cmd，需經由命令列執行；參數都是固定字串，提示詞走標準輸入
     const env = { ...process.env, ...t.env };
     const child = WIN
