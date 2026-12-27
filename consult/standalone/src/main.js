@@ -4,6 +4,7 @@ import { MARKUP, initLegacy } from "../../muse/client/src/legacy.ts";
 import { interpret, loadAI, saveAI, PROVIDERS, detectLocal, LAN_URLS } from "./ai.js";
 import { ASSET_NAMES } from "./asset-names.js";
 import { BAGUA_RING } from "./bagua-ring.js";
+import { prepareRecords, mountRecords } from "./records.js";
 
 const ASSETS = Object.fromEntries(ASSET_NAMES.map((n) => [n, "assets/" + n + ".webp"]));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -12,7 +13,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 function errText(e) {
   const c = e && e.code;
   if (!c || c === "no_ai") return "";
-  if (c === "no_key") return "還沒有填 AI 金鑰。請到「⚙ 設定」填入金鑰，或改選「自動」並用「啟動易理人生」開啟。";
+  if (c === "no_key") return "還沒有填 AI 金鑰。請到「⚙ 設定」填入金鑰，或改選「自動」並用「易理人生」開啟。";
   if (c === "tool_missing") return "電腦上找不到選定的 AI 工具。請確認已經安裝，或到「⚙ 設定」換一個。";
   if (c === "tool_failed") return "電腦上的 AI 工具沒有順利回應，可能還沒登入或額度已用完。請先打開它登入一次，再按「重新試一次」。";
   if (c === "timeout") return "AI 工具回應太久，已經停止。請按「重新試一次」。";
@@ -21,11 +22,11 @@ function errText(e) {
   if (c === "http_404") return "找不到這個模型名稱，請到「⚙ 設定」確認模型名稱。";
   return "這次 AI 沒有回應（可能是網路或服務問題），請按「重新試一次」。";
 }
-const GONE = "易理人生已經退出（右下角的圖示關掉了），程式和電腦的連線斷了，所以插畫卡和解讀都出不來。請回到資料夾，再雙擊一次「啟動易理人生」；使用時右下角的圖示要保留，不用時再按右鍵「退出」。";
+const GONE = "易理人生已經退出（右下角的圖示關掉了），程式和電腦的連線斷了，所以插畫卡和解讀都出不來。請回到資料夾，再雙擊一次「易理人生」；使用時右下角的圖示要保留，不用時再按右鍵「退出」。";
 function whereHint() {
-  if (location.protocol === "file:") return "你是直接打開網頁檔，這樣 AI 接不上。請關掉這個頁面，改雙擊資料夾裡的「啟動易理人生」。";
+  if (location.protocol === "file:") return "你是直接打開網頁檔，這樣 AI 接不上。請關掉這個頁面，改雙擊資料夾裡的「易理人生」。";
   if (typeof claude !== "undefined") return "這個視窗沒有提供 AI。請在 claude.ai 網頁或 Claude App 裡打開易理人生的連結；第一次會詢問是否允許使用 Claude，按「允許」即可。";
-  if (/^(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)) return "電腦上還沒有找到 AI 工具。請先雙擊「安裝AI工具」安裝並登入一個，再回來按「重新試一次」。";
+  if (/^(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)) return "電腦上還沒有找到 AI 工具。請在右下角「易」圖示按右鍵 →「安裝 AI 工具」（Mac 雙擊「安裝AI工具」），登入後再回來按「重新試一次」。";
   return "請到右上角「⚙ 設定 → AI 來源」選一個 AI，或在設定裡填入 AI 金鑰。";
 }
 window.YJ_MANUAL = function (el, _prompt, retry, err) {
@@ -75,7 +76,7 @@ function injectSettings() {
   const wrap = document.createElement("div");
   wrap.id = "aiSet";
   wrap.innerHTML =
-    '<label class="f">AI 來源</label><p class="stagehint" style="margin:0 0 6px">不綁任何一家 AI。「自動」會依開啟的地方選用：在 Claude 裡用 Claude；用「啟動易理人生」開啟時，用電腦上已登入的 AI 工具。</p>' +
+    '<label class="f">AI 來源</label><p class="stagehint" style="margin:0 0 6px">不綁任何一家 AI。「自動」會依開啟的地方選用：在 Claude 裡用 Claude；用「易理人生」開啟時，用電腦上已登入的 AI 工具。</p>' +
     '<div class="radio" id="aiProv">' + Object.entries(PROVIDERS).map(([k, p]) => '<label><input type="radio" name="aiprov" value="' + k + '">' + esc(p.label) + "</label>").join("") + "</div>" +
     '<div id="aiLocal" hidden><label class="f" style="margin-top:10px">電腦上的 AI 工具</label><select class="t" id="aiTool"></select><p class="yj-local" id="aiLocalNote"></p></div>' +
     '<div id="aiKeyBox" hidden><input class="t" id="aiBase" placeholder="服務網址，例如 https://api.deepseek.com/v1" style="margin-top:8px" hidden>' +
@@ -123,19 +124,22 @@ function patchHelp() {
   t.outerHTML =
     "<table><tr><th>你的情況</th><th>AI 解讀怎麼來</th></tr>" +
     
-    "<tr><td>用「啟動易理人生」開啟（電腦上已安裝 ChatGPT 的 Codex、Gemini CLI 或 Claude Code）</td><td>自動用電腦上已登入的 AI 工具產生，不用金鑰、不用複製貼上。Gemini CLI 用 Google 帳號免費使用。</td></tr>" +
+    "<tr><td>用「易理人生」開啟（電腦上已安裝 ChatGPT 的 Codex、Gemini CLI 或 Claude Code）</td><td>自動用電腦上已登入的 AI 工具產生，不用金鑰、不用複製貼上。Gemini CLI 用 Google 帳號免費使用。</td></tr>" +
     "<tr><td>在 Claude 裡開啟</td><td>自動用你自己的 Claude 帳號產生，第一次按同意即可。</td></tr>" +
     "<tr><td>到「⚙ 設定」填 AI 金鑰</td><td>直接產生。可選 Claude、ChatGPT、Gemini（有免費額度）或其他相容服務；手機、平板外出時也能用。</td></tr></table>" +
     '<h3 id="yjInstall">電腦第一次安裝（只要做一次）</h3><ol>' +
     "<li>Windows 不用另外安裝 Node.js（已內建，第一次使用時自動準備，約十幾秒）；Mac 請先到 nodejs.org 安裝 LTS 版。</li>" +
-    "<li>雙擊「安裝AI工具」，選一個：ChatGPT（Codex，ChatGPT 帳號）、Gemini（Gemini CLI，Google 帳號<b>免費</b>）或 Claude（Claude Code）。裝好後依畫面登入一次。</li>" +
-    "<li>之後雙擊「啟動易理人生」，瀏覽器會自動打開，解讀直接產生。Windows 不會出現黑色視窗，程式縮到螢幕右下角的「易」字圖示（看不到時按「^」展開）：雙擊圖示再打開；按右鍵可打開、看手機平板連線網址、<b>退出</b>。</li>" +
-    "<li>不用時在右下角圖示按右鍵 →「退出」。退出後網頁上的插畫卡與解讀就無法載入，下次再雙擊「啟動易理人生」即可。Mac 則是關閉終端機視窗。</li></ol>" +
-    "<h3>手機、平板</h3><ul><li>同一個 Wi-Fi：電腦雙擊「啟動易理人生-手機平板連線」，電腦會跳出小視窗顯示網址（含 6 位數配對碼，第一個已複製），在手機瀏覽器輸入；之後可在右下角圖示按右鍵 →「手機平板連線網址…」再看一次。</li>" +
+    "<li>雙擊「易理人生」，第一次會詢問要不要安裝 AI 工具（之後可在右下角圖示按右鍵 →「安裝 AI 工具」；Mac 雙擊「安裝AI工具」），選一個：ChatGPT（Codex，ChatGPT 帳號）、Gemini（Gemini CLI，Google 帳號<b>免費</b>）或 Claude（Claude Code）。裝好後依畫面登入一次。</li>" +
+    "<li>之後雙擊「易理人生」，瀏覽器會自動打開，解讀直接產生。Windows 不會出現黑色視窗，程式縮到螢幕右下角的「易」字圖示（看不到時按「^」展開）：雙擊圖示再打開；按右鍵有個案紀錄資料夾、手機平板連線、安裝 AI 工具、桌面捷徑、<b>退出</b>。</li>" +
+    "<li>不用時在右下角圖示按右鍵 →「退出」。退出後網頁上的插畫卡與解讀就無法載入，下次再雙擊「易理人生」即可。Mac 則是關閉終端機視窗。</li></ol>" +
+    "<h3>手機、平板</h3><ul><li>同一個 Wi-Fi：電腦右下角圖示按右鍵 →「開啟手機平板連線」（Mac 雙擊「易理人生-手機平板連線」），電腦會跳出小視窗顯示網址（含 6 位數配對碼，第一個已複製），在手機瀏覽器輸入；之後可在右下角圖示按右鍵 →「手機平板連線網址…」再看一次。</li>" +
     "<li>外出：用 Claude App 開 Claude 連結（免費帳號可），或在「⚙ 設定」填 AI 金鑰。</li></ul>" +
+    "<h3>個案紀錄（電腦版）</h3><ul><li>開始諮詢時先選個案或建立新代號，之後每一步自動保存；上方會顯示「個案 A023・已保存」。不想留紀錄可選「這次不保存」。</li>" +
+    "<li><b>換新議題</b>是同一位個案再問一件事；<b>換下一位個案</b>會換成另一個人的背景與準備。</li>" +
+    "<li>「個案紀錄」可以搜尋、查看、比較兩次、接續、備份與刪除。紀錄只存在這台電腦，手機連線時看不到。備份檔沒有加密，請妥善保管。</li></ul>" +
     "<h3>背景摘要與我的準備</h3><ul><li><b>背景摘要（選填）</b>：寫主述時，下方可以補充身體限制、家庭與接送、工作經歷等，AI 會一起參考，讓建議更貼近個案；不會印在報告上。</li>" +
     "<li><b>加入我的準備</b>：變卦的「具體行動建議方案」、追問的「第一步」「接下來的準備」，每一項後面都有「＋ 加入我的準備」。加入後依問事分類保存，下次同分類再來會自動出現，追問時 AI 也會參考已準備與未準備。</li></ul>" +
-    "<h3>移除</h3><ul><li>AI 工具：雙擊「移除AI工具」。易理人生本身沒有安裝任何東西，刪除資料夾即可。</li></ul>";
+    "<h3>移除</h3><ul><li>AI 工具：右下角圖示按右鍵 →「移除 AI 工具」（Mac 雙擊「移除AI工具」）。易理人生本身沒有安裝任何東西，刪除資料夾即可。個案紀錄另外存在使用者資料夾的「易理人生紀錄」，不會一起刪掉。</li></ul>";
 }
 
 /* ---------- 背景摘要（選填）：只給 AI 參考，不印在報告上 ---------- */
@@ -203,6 +207,8 @@ function coverBagua() {
 }
 
 /* ---------- 啟動 ---------- */
+(async () => {
+await prepareRecords(); // 電腦版：先讀回存檔的設定與目前的個案
 const host = document.getElementById("app");
 host.innerHTML = MARKUP.replace(/assets\/([A-Za-z0-9-]+)\.webp/g, (_m, n) => ASSETS[n] || "");
 initLegacy(interpret, ASSETS);
@@ -213,6 +219,8 @@ injectBackground();
 watchPrep();
 openWarn();
 watchGone();
+mountRecords();
+})();
 function watchGone() {
   if (!location.protocol.startsWith("http") || !/^(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)$/.test(location.hostname)) return;
   let shown = false;
@@ -230,7 +238,7 @@ function openWarn() {
   const d = document.createElement("div");
   d.className = "yj-openwarn";
   d.innerHTML = inZip
-    ? "<b>程式還在壓縮檔裡</b>：插畫卡與 AI 都無法使用。請先在下載的 ZIP 上按右鍵 →「全部解壓縮」，再到解壓後的資料夾雙擊「啟動易理人生」。"
-    : "<b>你是直接打開網頁檔</b>：AI 接不上。請關掉這個頁面，到資料夾裡雙擊「啟動易理人生」。";
+    ? "<b>程式還在壓縮檔裡</b>：插畫卡與 AI 都無法使用。請先在下載的 ZIP 上按右鍵 →「全部解壓縮」，再到解壓後的資料夾雙擊「易理人生」。"
+    : "<b>你是直接打開網頁檔</b>：AI 接不上。請關掉這個頁面，到資料夾裡雙擊「易理人生」。";
   document.body.prepend(d);
 }

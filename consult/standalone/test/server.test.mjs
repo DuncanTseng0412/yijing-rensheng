@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import http from "node:http";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const SERVER = fileURLToPath(new URL("../launcher/server.mjs", import.meta.url));
+let port = 39100;
+async function start(t, { lan = false, dir = fs.mkdtempSync(path.join(os.tmpdir(), "yili-srv-")), p = port++ } = {}) {
+  const state = path.join(dir, "state.json"); fs.rmSync(state, { force: true });
+  const c = spawn(process.execPath, [SERVER, ...(lan ? ["--lan"] : [])], { env: { ...process.env, YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: dir, YILI_PORT: String(p) }, stdio: "ignore" });
+  const stop = () => new Promise((r) => { c.exitCode !== null || c.signalCode ? r() : (c.once("exit", r), c.kill()); });
+  t.after(stop);
+  for (let i = 0; i < 100 && !fs.existsSync(state); i++) await new Promise((r) => setTimeout(r, 50));
+  await new Promise((r) => setTimeout(r, 50));
+  const s = JSON.parse(fs.readFileSync(state, "utf8")), u = new URL(s.url), token = u.searchParams.get("t");
+  const api = async (m, pth, body, origin = u.origin) => { const r = await fetch(origin + pth, { method: m, headers: { "x-yj-token": token }, body: body && JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };
+  return { s, u, token, api, stop, dir };
+}
+test("重新啟動用同一個連線埠，資料讀得回來", async (t) => {
+  const a = await start(t, { p: 39050 }); const c = (await a.api("POST", "/api/records/case", { code: "A1" })).body; await a.stop();
+  const b = await start(t, { p: 39050, dir: a.dir });
+  assert.equal(b.u.port, a.u.port); assert.equal((await b.api("GET", "/api/records")).body.cases[0].id, c.id);
+});
+test("大量中文分段傳送不會亂碼", async (t) => {
+  const a = await start(t), c = (await a.api("POST", "/api/records/case", { code: "A1" })).body, q = "易理人生諮詢".repeat(60000);
+  assert.equal((await a.api("POST", "/api/records/session", { caseId: c.id, session: { id: "sess-0001", q } })).status, 200);
+  assert.equal((await a.api("GET", "/api/records/case?id=" + c.id)).body.sessions[0].q, q);
+});
+test("沒有配對碼或 Host 不對就拒絕", async (t) => {
+  const a = await start(t); assert.equal((await fetch(a.u.origin + "/api/records")).status, 403);
+  const st = await new Promise((r) => http.get({ host: "127.0.0.1", port: a.u.port, path: "/api/records", headers: { host: "evil.example", "x-yj-token": a.token } }, (x) => { x.resume(); r(x.statusCode); }));
+  assert.equal(st, 403);
+});
+test("手機連線模式：手機拿正確配對碼也讀不到紀錄，本機可以", async (t) => {
+  const a = await start(t, { lan: true }); if (!a.s.lan.length) return t.skip("沒有區域網路位址");
+  const o = new URL(a.s.lan[0]).origin;
+  assert.equal((await a.api("GET", "/api/tools", null, o)).status, 200);
+  for (const p of ["/api/records", "/api/records/export", "/api/settings"]) assert.deepEqual(await a.api("GET", p, null, o), { status: 403, body: { code: "local_only" } });
+  assert.equal((await a.api("GET", "/api/records")).status, 200);
+});
+test("連線埠被占用時仍能啟動", async (t) => {
+  const a = await start(t, { p: 39060 }), b = await start(t, { p: 39060 }); assert.notEqual(a.u.port, b.u.port);
+  assert.equal((await b.api("GET", "/api/records")).status, 200);
+});
+test("寫入失敗回報錯誤", async (t) => {
+  const a = await start(t); fs.writeFileSync(path.join(a.dir, "個案"), "擋住資料夾");
+  const r = await a.api("POST", "/api/records/case", { code: "A1" }); assert.equal(r.status, 500); assert.equal(r.body.code, "write_failed");
+});

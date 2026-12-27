@@ -6,3 +6,5 @@ runtime/npm/
 runtime/npm-x/
 runtime/ai/
 runtime/*.tmp/
+runtime/asked-*
+runtime/yili.ico

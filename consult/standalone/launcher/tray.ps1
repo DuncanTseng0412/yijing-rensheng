@@ -1,9 +1,8 @@
 ﻿# 易理人生・右下角小圖示（Windows）
-# 雙擊「啟動易理人生」後，程式縮到右下角（通知區域），不會出現黑色視窗。
+# 雙擊「易理人生.bat」後，程式縮到右下角（通知區域），不會出現黑色視窗。
 #   雙擊圖示：打開易理人生
-#   按右鍵：打開易理人生／手機平板連線網址／退出
+#   按右鍵：打開／個案紀錄資料夾／手機平板連線／安裝或移除 AI 工具／桌面捷徑／退出
 # 退出時一併關閉背景程式。
-param([switch]$Lan)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -12,9 +11,9 @@ Add-Type -AssemblyName System.Drawing
 $here   = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'runtime.ps1')
 $server = Join-Path $here 'server.mjs'
-$mode   = if ($Lan) { 'lan' } else { 'pc' }
-$state  = Join-Path $env:TEMP ("yili-$mode.json")
-$title  = if ($Lan) { '易理人生（手機平板連線）' } else { '易理人生' }
+$root   = Split-Path -Parent $here
+$state  = Join-Path $env:TEMP 'yili-rensheng.json'
+$title  = '易理人生'
 
 function Open-Url([string]$u) { if ($u) { Start-Process $u } }
 function Read-State {
@@ -24,7 +23,7 @@ function Read-State {
 
 # 已經開著一份：直接打開網頁，不重複啟動
 $created = $false
-$mutex = New-Object System.Threading.Mutex($true, "Local\YiliRensheng-$mode", [ref]$created)
+$mutex = New-Object System.Threading.Mutex($true, "Local\YiliRensheng", [ref]$created)
 if (-not $created) {
   $s = Read-State
   if ($s -and $s.url) { Open-Url $s.url }
@@ -33,7 +32,7 @@ if (-not $created) {
 }
 
 # 右下角圖示：圓底「易」字
-function New-YiIcon {
+function New-YiBitmap {
   $bmp = New-Object System.Drawing.Bitmap 32, 32
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
@@ -42,7 +41,20 @@ function New-YiIcon {
   $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
   $g.DrawString('易', $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF(0, 1, 32, 32)), $fmt)
   $g.Dispose()
-  return [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+  return $bmp
+}
+function New-YiIcon { return [System.Drawing.Icon]::FromHandle((New-YiBitmap).GetHicon()) }
+# 桌面捷徑用的圖示檔（ICO 內含一張 32x32 PNG）
+function Save-YiIco([string]$file) {
+  $ms = New-Object System.IO.MemoryStream
+  (New-YiBitmap).Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+  $png = $ms.ToArray()
+  $fs = [System.IO.File]::Create($file)
+  $bw = New-Object System.IO.BinaryWriter($fs)
+  try {
+    $bw.Write([byte[]](0, 0, 1, 0, 1, 0, 32, 32, 0, 0, 1, 0, 32, 0))
+    $bw.Write([int]$png.Length); $bw.Write([int]22); $bw.Write($png)
+  } finally { $bw.Close() }
 }
 
 $icon = New-Object System.Windows.Forms.NotifyIcon
@@ -53,8 +65,15 @@ $icon.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $miOpen = $menu.Items.Add('打開易理人生')
 $miOpen.Font = New-Object System.Drawing.Font($miOpen.Font, [System.Drawing.FontStyle]::Bold)
-$miLan = $null
-if ($Lan) { $miLan = $menu.Items.Add('手機平板連線網址…') }
+$miData = $menu.Items.Add('打開個案紀錄資料夾')
+[void]$menu.Items.Add('-')
+$miLan = $menu.Items.Add('開啟手機平板連線')
+$miLanUrl = $menu.Items.Add('手機平板連線網址…')
+$miLanUrl.Visible = $false
+[void]$menu.Items.Add('-')
+$miInstall = $menu.Items.Add('安裝 AI 工具…')
+$miRemove = $menu.Items.Add('移除 AI 工具…')
+$miLink = $menu.Items.Add('建立桌面捷徑')
 [void]$menu.Items.Add('-')
 $miQuit = $menu.Items.Add('退出')
 $icon.ContextMenuStrip = $menu
@@ -74,26 +93,67 @@ if (-not $node) {
 Set-YiliPath $node
 
 # 在背景啟動程式（不開視窗）
-if (Test-Path $state) { Remove-Item $state -Force }
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = $node
-$psi.Arguments = '"' + $server + '"' + $(if ($Lan) { ' --lan' } else { '' })
-$psi.WorkingDirectory = $here
-$psi.UseShellExecute = $false
-$psi.CreateNoWindow = $true
-$psi.EnvironmentVariables['YILI_NO_OPEN'] = '1'
-$psi.EnvironmentVariables['YILI_STATE_FILE'] = $state
-$proc = [System.Diagnostics.Process]::Start($psi)
-
+$script:proc = $null
+$script:lan = $false
 $script:url = $null
 $script:lanUrls = @()
+$script:dataDir = $null
 $script:quitting = $false
+$script:firstRun = $true
+
+function Start-Yili([bool]$lan) {
+  if (Test-Path $state) { Remove-Item $state -Force }
+  $script:lan = $lan
+  $script:url = $null
+  $script:lanUrls = @()
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = $node
+  $psi.Arguments = '"' + $server + '"' + $(if ($lan) { ' --lan' } else { '' })
+  $psi.WorkingDirectory = $here
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $psi.EnvironmentVariables['YILI_NO_OPEN'] = '1'
+  $psi.EnvironmentVariables['YILI_STATE_FILE'] = $state
+  $script:proc = [System.Diagnostics.Process]::Start($psi)
+}
+function Stop-Yili {
+  try { if ($script:proc -and -not $script:proc.HasExited) { $script:proc.Kill(); [void]$script:proc.WaitForExit(3000) } } catch {}
+}
+Start-Yili $false
+
+# 只問一次：問過就留一個記號檔
+function Test-FirstAsk([string]$name) {
+  $f = Join-Path $YiliRuntime ("asked-$name.tmp")
+  if (Test-Path $f) { return $false }
+  try { Set-Content -Path $f -Value '1' -Encoding ASCII } catch {}
+  return $true
+}
+function Open-AiTools([string]$what) {
+  $script1 = Join-Path $here 'ai-tools.ps1'
+  Start-Process powershell -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $script1 + '" ' + $what) -WorkingDirectory $root
+}
+function New-DesktopLink([bool]$quiet) {
+  try {
+    $ico = Join-Path $YiliRuntime 'yili.ico'
+    Save-YiIco $ico
+    $file = Join-Path ([Environment]::GetFolderPath('Desktop')) '易理人生.lnk'
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($file)
+    $link.TargetPath = Join-Path $root '易理人生.bat'
+    $link.WorkingDirectory = $root
+    $link.IconLocation = $ico
+    $link.WindowStyle = 7
+    $link.Save()
+    if (-not $quiet) { [System.Windows.Forms.MessageBox]::Show('已在桌面建立「易理人生」捷徑。', $title) | Out-Null }
+  } catch {
+    [System.Windows.Forms.MessageBox]::Show("沒有成功建立捷徑。`n`n可以在「易理人生.bat」上按右鍵 →「傳送到」→「桌面（建立捷徑）」。", $title, 'OK', 'Warning') | Out-Null
+  }
+}
 
 function Do-Quit {
   if ($script:quitting) { return }
   $script:quitting = $true
   $timer.Stop()
-  try { if (-not $proc.HasExited) { $proc.Kill() } } catch {}
+  Stop-Yili
   try { Remove-Item $state -Force -ErrorAction SilentlyContinue } catch {}
   $icon.Visible = $false
   $icon.Dispose()
@@ -110,31 +170,59 @@ function Show-Lan {
 
 $miOpen.add_Click({ Open-Url $script:url })
 $icon.add_DoubleClick({ Open-Url $script:url })
-if ($miLan) { $miLan.add_Click({ Show-Lan }) }
+$miData.add_Click({
+  if (-not $script:dataDir) { return }
+  if (-not (Test-Path $script:dataDir)) { New-Item -ItemType Directory -Path $script:dataDir -Force | Out-Null }
+  Start-Process explorer.exe ('"' + $script:dataDir + '"')
+})
+$miLan.add_Click({
+  $ask = if ($script:lan) { '關閉手機平板連線？' } else { '開啟手機平板連線？' }
+  $r = [System.Windows.Forms.MessageBox]::Show("$ask`n`n易理人生會重新啟動並打開新分頁，請先等目前的解讀寫完，再關閉舊分頁。已保存的個案紀錄不受影響。", $title, 'YesNo', 'Question')
+  if ($r -ne 'Yes') { return }
+  $timer.Stop()
+  Stop-Yili
+  Start-Yili (-not $script:lan)
+  $timer.Start()
+})
+$miLanUrl.add_Click({ Show-Lan })
+$miInstall.add_Click({ Open-AiTools 'install' })
+$miRemove.add_Click({ Open-AiTools 'remove' })
+$miLink.add_Click({ New-DesktopLink $false })
 $miQuit.add_Click({ Do-Quit })
 
 # 等程式就緒、並留意它是否意外結束
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 500
 $timer.add_Tick({
-  if ($proc.HasExited) {
+  if ($script:proc.HasExited) {
     $s = Read-State
     $why = if ($s -and $s.error -eq 'EADDRINUSE') { '連線埠被占用，可能已經開著另一份易理人生。' } else { '背景程式意外結束了。' }
     $timer.Stop()
-    [System.Windows.Forms.MessageBox]::Show("$title 無法繼續執行：$why`n請再雙擊一次「啟動易理人生」。", $title, 'OK', 'Warning') | Out-Null
+    [System.Windows.Forms.MessageBox]::Show("$title 無法繼續執行：$why`n請再雙擊一次「易理人生.bat」。", $title, 'OK', 'Warning') | Out-Null
     Do-Quit; return
   }
   if (-not $script:url) {
     $s = Read-State
     if ($s -and $s.url) {
       $script:url = $s.url
+      $script:dataDir = $s.dataDir
       if ($s.lan) { $script:lanUrls = @($s.lan) }
-      $icon.Text = $title
-      $tip = '雙擊圖示打開；不用時按右鍵 →「退出」。'
-      if (-not $s.tools -or @($s.tools).Count -eq 0) { $tip = '還沒找到 AI 工具，請先雙擊「安裝AI工具」。' + $tip }
-      $icon.ShowBalloonTip(4000, "$title 已在右下角", $tip, 'Info')
+      $icon.Text = if ($script:lan) { "$title（手機平板連線中）" } else { $title }
+      $miLan.Text = if ($script:lan) { '關閉手機平板連線' } else { '開啟手機平板連線' }
+      $miLanUrl.Visible = $script:lan
       Open-Url $script:url
-      if ($Lan) { Show-Lan }
+      if ($script:firstRun) {
+        $script:firstRun = $false
+        $icon.ShowBalloonTip(4000, "$title 已在右下角", '雙擊圖示打開；其他功能與退出請按右鍵。', 'Info')
+        $noAi = (-not $s.tools -or @($s.tools).Count -eq 0)
+        if (Test-FirstAsk 'link') {
+          if ([System.Windows.Forms.MessageBox]::Show('要在桌面建立「易理人生」捷徑嗎？', $title, 'YesNo', 'Question') -eq 'Yes') { New-DesktopLink $true }
+        }
+        if ($noAi -and (Test-FirstAsk 'ai')) {
+          if ([System.Windows.Forms.MessageBox]::Show("還沒找到 AI 工具，要現在安裝嗎？`n`n之後也可以在右下角圖示按右鍵 →「安裝 AI 工具」。", $title, 'YesNo', 'Question') -eq 'Yes') { Open-AiTools 'install' }
+        }
+      }
+      if ($script:lan) { Show-Lan }
     }
   }
 })
