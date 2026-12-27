@@ -9,7 +9,7 @@ fs.writeFileSync(path.join(BIN, "gemini"), `#!${process.execPath}
 let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{require("fs").appendFileSync(${JSON.stringify(LOG)},s+"\\n=====\\n");process.stdout.write("【現在的處境】模擬解讀內容。\\n【諮詢師建議】模擬建議。")});`, { mode: 0o755 });
 async function start(...args) {
   const state = path.join(T, "state.json"); fs.rmSync(state, { force: true });
-  const c = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs"), ...args], { env: { ...process.env, PATH: BIN + ":" + process.env.PATH, YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: DATA, YILI_PORT: PORT }, stdio: "ignore" });
+  const c = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs"), ...args], { env: { ...process.env, PATH: BIN + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: DATA, YILI_PORT: PORT }, stdio: "ignore" });
   process.once("exit", () => c.kill()); // 中途失敗也不留下伺服器佔住連線埠
   while (!fs.existsSync(state)) await new Promise((r) => setTimeout(r, 50));
   await new Promise((r) => setTimeout(r, 100));

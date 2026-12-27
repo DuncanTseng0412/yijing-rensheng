@@ -10,12 +10,23 @@ const ASSETS = Object.fromEntries(ASSET_NAMES.map((n) => [n, "assets/" + n + ".w
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /* ---------- 沒有 AI 可用時：說明怎麼接上 AI，並可重新試一次 ---------- */
+const TOOLSHORT = { codex: "ChatGPT（Codex）", claude: "Claude（Claude Code）", gemini: "Gemini（Gemini CLI）" };
+const TOOLWHY = {
+  tool_login: "還沒登入，或登入已過期。",
+  tool_quota: "額度已用完，請等額度恢復或改用別的 AI。",
+  tool_retired: "Google 已停止讓個人帳號使用這個工具，請改用 Claude。",
+  tool_outdated: "版本太舊，請重新安裝一次。",
+  tool_network: "連不上網路或服務。",
+  tool_missing: "已經找不到這個工具，請重新安裝。",
+  tool_failed: "沒有順利回應，原因請看下方「詳細原因」。",
+};
+const relogin = () => "要登入或重新安裝：在右下角「易」圖示按右鍵 →「安裝 AI 工具」（Mac 雙擊「安裝AI工具」），選同一個工具就會打開登入畫面，完成後按「重新試一次」。";
 function errText(e) {
   const c = e && e.code;
   if (!c || c === "no_ai") return "";
   if (c === "no_key") return "還沒有填 AI 金鑰。請到「⚙ 設定」填入金鑰，或改選「自動」並用「易理人生」開啟。";
   if (c === "tool_missing") return "電腦上找不到選定的 AI 工具。請確認已經安裝，或到「⚙ 設定」換一個。";
-  if (c === "tool_failed") return "電腦上的 AI 工具沒有順利回應，可能還沒登入或額度已用完。請先打開它登入一次，再按「重新試一次」。";
+  if (c === "tools_failed") return "電腦上的 AI 工具都沒有成功。" + e.tools.map((t) => (TOOLSHORT[t.tool] || t.tool) + "：" + (TOOLWHY[t.code] || TOOLWHY.tool_failed)).join("　") + relogin();
   if (c === "timeout") return "AI 工具回應太久，已經停止。請按「重新試一次」。";
   if (c === "http_401" || c === "http_403") return "AI 金鑰無效或沒有權限，請到「⚙ 設定」檢查。";
   if (c === "http_429") return "AI 服務目前使用太頻繁或額度已用完，請稍後再按「重新試一次」。";
@@ -41,6 +52,7 @@ window.YJ_MANUAL = function (el, _prompt, retry, err) {
   const msg = (err && err.code === "launcher_gone") ? GONE : (errText(err) || whereHint());
   el.innerHTML =
     '<div class="yjm"><p class="yjm-lead"><b>解讀還沒產生：</b>' + esc(msg) + "</p>" +
+    (err && err.tools && err.tools.some((t) => t.message) ? '<details class="fold yjm-why"><summary>詳細原因</summary><div class="foldbody"><pre>' + esc(err.tools.map((t) => (TOOLSHORT[t.tool] || t.tool) + "\n" + t.message).join("\n\n")) + "</pre></div></details>" : "") +
     '<div class="yjm-row"><button class="btn gold sm yjm-retry">重新試一次</button><button class="btn ghost sm yjm-help">怎麼接上 AI？</button></div></div>';
   el.querySelector(".yjm-retry").onclick = () => retry && retry();
   el.querySelector(".yjm-help").onclick = () => { const h = document.getElementById("help"); if (h) { h.classList.add("on"); const t = h.querySelector("#yjInstall"); if (t) t.scrollIntoView(); } };
@@ -93,13 +105,13 @@ function injectSettings() {
     document.getElementById("aiModel").placeholder = "模型名稱" + ((PROVIDERS[p] || {}).model ? "（預設 " + PROVIDERS[p].model + "）" : "");
   };
   wrap.onchange = vis;
-  const TOOLNAME = { gemini: "Gemini（Gemini CLI，Google 帳號免費）", codex: "ChatGPT（透過 Codex，用 ChatGPT 帳號登入）", claude: "Claude（Claude Code，Claude 帳號）" };
+  const TOOLNAME = { gemini: "Gemini（Gemini CLI，個人帳號已停用）", codex: "ChatGPT（透過 Codex，用 ChatGPT 帳號登入）", claude: "Claude（Claude Code，Claude 帳號）" };
   let LOCAL = [];
   detectLocal().then((t) => {
     LOCAL = t;
     const sel = document.getElementById("aiTool");
     sel.innerHTML = t.map((k) => '<option value="' + k + '">' + esc(TOOLNAME[k] || k) + "</option>").join("");
-    document.getElementById("aiLocalNote").textContent = (t.length ? "已在這台電腦找到 " + t.length + " 個 AI 工具，解讀會直接產生。" : "") + (LAN_URLS.length ? "　手機、平板（同一個 Wi-Fi）請輸入：" + LAN_URLS.join(" 或 ") : "");
+    document.getElementById("aiLocalNote").textContent = (t.length ? "已在這台電腦找到 " + t.length + " 個 AI 工具。" + (t.length > 1 ? "會先用上面選的，沒成功時自動換另一個。" : "") : "") + (LAN_URLS.length ? "　手機、平板（同一個 Wi-Fi）請輸入：" + LAN_URLS.join(" 或 ") : "");
     fill();
   });
   const fill = () => {
@@ -124,12 +136,12 @@ function patchHelp() {
   t.outerHTML =
     "<table><tr><th>你的情況</th><th>AI 解讀怎麼來</th></tr>" +
     
-    "<tr><td>用「易理人生」開啟（電腦上已安裝 ChatGPT 的 Codex、Gemini CLI 或 Claude Code）</td><td>自動用電腦上已登入的 AI 工具產生，不用金鑰、不用複製貼上。Gemini CLI 用 Google 帳號免費使用。</td></tr>" +
+    "<tr><td>用「易理人生」開啟（電腦上已安裝 ChatGPT 的 Codex、Gemini CLI 或 Claude Code）</td><td>自動用電腦上已登入的 AI 工具產生，不用金鑰、不用複製貼上。Google 已停止讓個人帳號使用 Gemini CLI，建議用 Claude。</td></tr>" +
     "<tr><td>在 Claude 裡開啟</td><td>自動用你自己的 Claude 帳號產生，第一次按同意即可。</td></tr>" +
     "<tr><td>到「⚙ 設定」填 AI 金鑰</td><td>直接產生。可選 Claude、ChatGPT、Gemini（有免費額度）或其他相容服務；手機、平板外出時也能用。</td></tr></table>" +
     '<h3 id="yjInstall">電腦第一次安裝（只要做一次）</h3><ol>' +
     "<li>Windows 不用另外安裝 Node.js（已內建，第一次使用時自動準備，約十幾秒）；Mac 請先到 nodejs.org 安裝 LTS 版。</li>" +
-    "<li>雙擊「易理人生」，第一次會詢問要不要安裝 AI 工具（之後可在右下角圖示按右鍵 →「安裝 AI 工具」；Mac 雙擊「安裝AI工具」），選一個：ChatGPT（Codex，ChatGPT 帳號）、Gemini（Gemini CLI，Google 帳號<b>免費</b>）或 Claude（Claude Code）。裝好後依畫面登入一次。</li>" +
+    "<li>雙擊「易理人生」，第一次會詢問要不要安裝 AI 工具（之後可在右下角圖示按右鍵 →「安裝 AI 工具」；Mac 雙擊「安裝AI工具」），選一個：Claude（Claude Code，Claude 付費方案，<b>建議</b>）或 ChatGPT（Codex，ChatGPT 帳號）。裝好後依畫面登入一次。</li>" +
     "<li>之後雙擊「易理人生」，瀏覽器會自動打開，解讀直接產生。Windows 不會出現黑色視窗，程式縮到螢幕右下角的「易」字圖示（看不到時按「^」展開）：雙擊圖示再打開；按右鍵有個案紀錄資料夾、手機平板連線、安裝 AI 工具、桌面捷徑、<b>退出</b>。</li>" +
     "<li>不用時在右下角圖示按右鍵 →「退出」。退出後網頁上的插畫卡與解讀就無法載入，下次再雙擊「易理人生」即可。Mac 則是關閉終端機視窗。</li></ol>" +
     "<h3>手機、平板</h3><ul><li>同一個 Wi-Fi：電腦右下角圖示按右鍵 →「開啟手機平板連線」（Mac 雙擊「易理人生-手機平板連線」），電腦會跳出小視窗顯示網址（含 6 位數配對碼，第一個已複製），在手機瀏覽器輸入；之後可在右下角圖示按右鍵 →「手機平板連線網址…」再看一次。</li>" +

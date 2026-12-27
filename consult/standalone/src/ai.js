@@ -17,6 +17,7 @@ export function loadAI() {
   let c = { provider: "auto", key: "", model: "", base: "", tool: "" };
   try { Object.assign(c, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
   if (!PROVIDERS[c.provider]) c.provider = "auto";
+  if (c.tool === "gemini") c.tool = ""; // 舊版會自動存成 Gemini；個人帳號已停用，不再優先
   return c;
 }
 export function saveAI(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
@@ -101,6 +102,27 @@ async function viaLocal(tool, prompt) {
   return j.text || "";
 }
 
+// 優先用設定裡選的工具；它沒登入、額度用完或已停用時，自動換下一個已安裝的工具。
+// 失敗過的先記著，同一頁的其他解讀就不用再等它一次；全部失敗時重新來過，讓使用者登入後能直接重試
+let failed = new Map();
+async function viaTools(tools, prefer, prompt) {
+  const order = [...new Set([prefer, ...tools])].filter((t) => tools.includes(t));
+  for (const tool of order) {
+    if (failed.has(tool)) continue;
+    try {
+      const text = await viaLocal(tool, prompt);
+      if (!text.trim()) throw fail("tool_failed", "回應是空的");
+      return text;
+    } catch (e) {
+      if (!/^tool_/.test(e.code || "")) throw e;
+      failed.set(tool, { tool, code: e.code, message: e.message });
+    }
+  }
+  const e = fail("tools_failed"); e.tools = order.map((t) => failed.get(t)).filter(Boolean);
+  setTimeout(() => (failed = new Map()), 0);
+  throw e;
+}
+
 // 所有 AI 共用的輸出規則與整理：直接給結果，不要開場白，不用 Markdown 符號
 const RULES = "\n\n【輸出格式規則】直接從第一個【標題】開始寫，不要任何開場白、前言或「以下是……」之類的說明，也不要結尾客套話。標題只用【】，不要使用 **、#、* 等 Markdown 符號。不要逐字複述訪談摘要，直接寫出結果。";
 function clean(t) {
@@ -123,10 +145,7 @@ async function interpretRaw(prompt) {
     if (s) { const r = await s(prompt, { modelTier: "default", cache: false }); return { text: r.text }; }
     const tools = await detectLocal();
     if (tools.length) {
-      const tool = tools.includes(c.tool) ? c.tool : tools[0];
-      const text = await viaLocal(tool, prompt);
-      if (!text.trim()) throw fail("empty");
-      return { text };
+      return { text: await viaTools(tools, c.tool, prompt) };
     }
     throw fail("no_ai");
   }

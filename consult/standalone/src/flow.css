@@ -108,3 +108,4 @@ header:has(.yjr-chip:not([hidden])) .steps{flex:1 0 auto}
 .taiji svg.echo{left:-28vmin;bottom:-32vmin;width:44vmin;height:44vmin;opacity:.06}
 @media(max-width:560px){.taiji svg{right:-42vmin;top:-14vmin;width:72vmin;height:72vmin;opacity:.07}
  .taiji svg.echo{left:-36vmin;bottom:-36vmin;width:56vmin;height:56vmin;opacity:.05}}
+.yjm-why{margin:0 0 12px}.yjm-why pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin:0;max-height:220px;overflow:auto}

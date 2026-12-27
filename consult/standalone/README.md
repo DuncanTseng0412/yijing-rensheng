@@ -3,7 +3,7 @@
 > 協助生涯諮詢師依《易生涯》的步驟，和個案一起把處境畫成卦，再由 AI 結合《易經》原文寫出解讀與諮詢師建議。
 > 卦象是幫助覺察的鏡子，不是命運的定論；所有解讀僅供諮詢參考。
 
-畫面與流程沿用 Muse 版（`consult/muse/`），手機、平板、筆電都能用。AI 不綁任何一家：ChatGPT、Gemini、Claude 都可以，**用你自己的帳號，免費的 Gemini 帳號也行**。
+畫面與流程沿用 Muse 版（`consult/muse/`），手機、平板、筆電都能用。AI 不綁任何一家：ChatGPT、Gemini、Claude 都可以，**用你自己的帳號**。
 
 ---
 
@@ -29,7 +29,7 @@
    | 選項 | 用什麼帳號 | 費用 |
    |---|---|---|
    | ChatGPT（Codex） | ChatGPT 帳號 | 依你的 ChatGPT 方案 |
-   | Gemini（Gemini CLI） | Google 帳號 | **有免費額度** |
+   | Gemini（Gemini CLI） | 公司授權的 Google 帳號 | Google 自 2026-06-18 起停止個人帳號使用，不建議選 |
    | Claude（Claude Code） | Claude 帳號 | 需 Claude 付費方案 |
 
    安裝完會開啟該工具，請依畫面登入一次，再輸入 `/quit`（Claude Code 為 `/exit`）離開。
@@ -108,7 +108,7 @@
 
 ---
 
-## 八、目前測試狀態（1.3.0-beta.2，2026-12-27）
+## 八、目前測試狀態（1.3.0-beta.3，2026-12-27）
 
 | 項目 | 狀態 |
 |---|---|
