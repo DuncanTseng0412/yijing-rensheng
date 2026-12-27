@@ -1,0 +1,104 @@
+/* 流程與排版（1.2.1）：頁首一行、分頁一整條、解讀優先、頁尾精簡。這個檔案不經過字級換算，放在最後載入。 */
+
+/* 頁首：標誌｜步驟｜工具，同一行；進度線貼在下緣 */
+header{flex-wrap:nowrap;gap:8px 14px;padding:max(8px,env(safe-area-inset-top)) 22px 13px;position:sticky}
+.brand{flex:none;min-height:46px}
+.steps{flex:1 1 auto;min-width:0;justify-content:center;flex-wrap:nowrap;gap:7px}
+.steps span{white-space:nowrap;font-size:15px;padding:7px 12px;line-height:1.4;min-height:36px;display:inline-flex;align-items:center}
+.steps span em{font-style:normal}.steps span b{font-weight:inherit;white-space:pre}
+.headtools{gap:6px;margin-left:0;flex:none}
+.gear{display:grid;justify-items:center;align-content:center;gap:1px;width:50px;height:48px;min-height:0;padding:0;border-radius:13px;font-size:12.5px;line-height:1.2;letter-spacing:0}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.gear[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fdf6e9}
+.progwrap{position:absolute;left:0;right:0;bottom:0;padding:0;margin:0}
+.progmeta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.progbar{border-radius:0;height:4px;border:0;margin:0}
+.progbar i{border-radius:0 3px 3px 0}
+.yjr-chip{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.yjr-chip.bad{white-space:normal;max-width:300px}
+
+/* 每頁開頭：步驟已在頁首，不再重複 */
+.page:not(#p-home)>.cap,#p-draw .two>div>.cap,#p-aware .two>div>.cap{display:none}
+.page:not(#p-home) h2{margin-top:0}
+.gbox svg.ring{box-shadow:none}
+.lay .card{top:88px}.side{top:88px}
+
+/* 解卦：分頁 */
+#p-read>h2{font-size:26px;margin-bottom:12px}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;margin:0 0 16px;background:#f1e5ca;border:1px solid #d9c497;border-radius:16px}
+.tabs button,.tabs button.done{display:block;min-height:54px;padding:6px 4px;border:0;border-radius:12px;background:none;box-shadow:none;color:#5d4a30;font-size:18px;line-height:1.3;white-space:nowrap;letter-spacing:1px}
+.tabs button small{display:block;font-size:14px;font-weight:400;letter-spacing:0}
+.tabs button.on{background:var(--red);color:#fdf6e9;box-shadow:0 4px 12px rgba(176,58,46,.25)}
+.tabs button:focus-visible,.gear:focus-visible{outline:3px solid #2c4563;outline-offset:2px}
+
+/* 解卦：解讀排第一 */
+.gthumb{display:none}
+.aifirst .rightcol .ai{margin:0}
+.aifirst+.panel,.aifirst~.panel{margin-top:18px}
+
+/* 頁尾 */
+#readNav{flex-wrap:nowrap;align-items:center}
+#readNav [hidden]{display:none!important}
+#readNav .btn{white-space:nowrap}
+#readNav #readBack{display:inline-flex;flex-direction:row;align-items:center;gap:6px;flex:none}
+#readBack i{font-style:normal}#readBack span{white-space:nowrap}
+#readEnd{display:flex;gap:10px;flex:1 1 auto!important;flex-wrap:nowrap;min-width:0}
+#readEnd .btn.gold{flex:1 1 0!important}
+#readMore{position:absolute;right:8px;bottom:calc(100% + 8px);display:grid;gap:8px;min-width:210px;padding:12px;background:#fffaf0;border:1px solid #c4a878;border-radius:16px;box-shadow:0 14px 34px rgba(58,50,38,.24)}
+#readMore .btn{display:block;width:100%;min-height:46px;margin:0}
+.deephead .btn,.yjr-top .btn{white-space:nowrap;flex:none}
+
+/* 較窄的筆電與平板：步驟只留目前這一步的名稱 */
+@media(max-width:1179px){.steps span:not(.on) b{display:none}.steps span:not(.on){min-width:44px;justify-content:center}}
+@media(max-width:1279px){.logosub{display:none}}
+/* 電腦版多了「個案紀錄」與保存狀態 */
+@media(max-width:1439px){header:has(.yjr-chip:not([hidden])) .steps span:not(.on) b{display:none}}
+
+header:has(.yjr-chip:not([hidden])) .headtools{flex:0 1 auto;min-width:0;justify-content:flex-end;flex-wrap:nowrap}
+header:has(.yjr-chip:not([hidden])) .steps{flex:1 0 auto}
+.headtools .gear{flex:none}.headtools .yjr-chip{flex:0 1 auto;min-width:0}
+@media(max-width:1023px){header:has(.yjr-chip:not([hidden])) .brand>*:not(:first-child){display:none}}
+
+/* 矮螢幕（小筆電、平板橫向）：第二步收緊，季節選項不被頁尾蓋住 */
+@media(min-width:701px) and (max-height:860px){
+  main{padding-top:16px}
+  .nav{padding:7px 9px}.nav .btn.gold{min-height:48px;padding-block:8px}
+  #p-draw .two>div>.panel{margin-bottom:10px;padding:8px 14px!important}
+  #p-draw #qtag{display:none}
+  #p-draw h2{font-size:25px;margin-bottom:4px}
+  #p-draw .sub{margin-bottom:10px;line-height:1.6}
+  .drawsum{margin-bottom:10px}
+  .dsum{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:5px 10px}
+  .dsum small{display:none}
+  .layer .laybody{padding:12px 16px}
+  .layer .sea>img{height:52px}
+}
+
+@media(max-width:700px){
+  header{flex-wrap:wrap;justify-content:space-between;padding:max(6px,env(safe-area-inset-top)) 14px 11px;gap:6px 8px}
+  .brand{min-height:44px;gap:8px}.brand .logoword{font-size:17px;letter-spacing:2px}
+  .headtools{gap:5px}.gear{width:46px;height:44px;min-height:0;font-size:12px;padding:0}
+  header:has(.yjr-chip:not([hidden])) .headtools{flex:1 1 0}
+  header .steps{order:3;flex:0 0 100%;justify-content:flex-start;overflow:visible;padding:0}
+  header .steps:empty{display:none}
+  .steps span{font-size:14.5px;min-height:34px;padding:5px 12px}
+  .steps span:not(.on){min-width:44px}
+  #p-read>h2{font-size:22px}
+  .tabs button,.tabs button.done{font-size:16.5px;letter-spacing:0;padding:6px 1px}
+  .tabs button small{font-size:13px}
+  .nav,.nav:has(>#readEnd){flex-wrap:nowrap}
+  .nav .btn.gold{white-space:nowrap}
+  #readBack span{display:none}#readBack{padding-inline:15px}
+  #readEnd{gap:7px}#readEnd .btn.gold{padding-inline:4px;letter-spacing:.5px;min-width:0}
+  #readEnd #reportBtn span{display:none}
+  #readMoreBtn{padding-inline:12px}
+  .aifirst .ghead{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:4px 12px;align-items:start;justify-items:start}
+  .aifirst .ghead>*{grid-column:1}
+  .aifirst .ghead .gthumb{display:block;grid-column:2;grid-row:1/4;width:76px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid #d9c497}
+  .aifirst .lay>.card{order:2}
+}
+@media(max-width:480px){
+  #readNav{gap:6px;padding-inline:7px}
+  #readNav #readBack{padding-inline:12px}#readMoreBtn{padding-inline:9px;letter-spacing:0}
+  #readEnd{gap:6px}#readEnd .btn.gold{padding-inline:2px;font-size:16px;letter-spacing:0}
+}

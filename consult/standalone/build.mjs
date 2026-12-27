@@ -26,7 +26,7 @@ const PATCHES = [
   // 3. 繼續追問：沒有 AI 或失敗時，在對話下方說明原因，可重新送出
   [
     "catch(e){item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
-    "catch(e){if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
+    "catch(e){if(window.YJ_MANUAL){deepBusy=false;$('deepGo').disabled=false;st.deepThread.pop();$('deepQ').value=q;renderThread();const box=document.createElement('div');$('deepThread').appendChild(box);window.YJ_MANUAL(box,'',()=>deepSend(),e&&e.code==='no_ai'?null:e);box.scrollIntoView({block:'nearest'});return}item.a='解讀暫時沒寫出來，請稍後再送出一次，會沿同一卦象重新回應。'}",
   ],
   // 4.（已併入 legacy.ts 的 fmt：【諮詢師建議】標題顯示為「名稱＋建議」）
   // 5.（已不需要：報告的諮詢師建議另列一區）
@@ -134,7 +134,7 @@ const theme = fs.readFileSync(path.join(MUSE, "theme.css"), "utf8");
 fs.writeFileSync(path.join(TMP, "theme.css"), theme.replace('@import "tailwindcss";', '@import "tailwindcss" source("../../muse/client/src");'));
 const twBin = path.join(HERE, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs");
 execFileSync(process.execPath, [twBin, "-i", path.join(TMP, "theme.css"), "-o", path.join(TMP, "tw.css"), "--minify"], { cwd: HERE, stdio: "inherit" });
-fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "records.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") : ""));
+fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "records.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "flow.css"), "utf8") : ""));
 
 for (const f of fs.readdirSync(path.join(MUSE, "assets"))) {
   if (f.endsWith(".webp")) fs.copyFileSync(path.join(MUSE, "assets", f), path.join(DIST, "assets", f));

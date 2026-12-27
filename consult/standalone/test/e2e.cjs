@@ -10,6 +10,7 @@ let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{require("fs").appendFile
 async function start(...args) {
   const state = path.join(T, "state.json"); fs.rmSync(state, { force: true });
   const c = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs"), ...args], { env: { ...process.env, PATH: BIN + ":" + process.env.PATH, YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: DATA, YILI_PORT: PORT }, stdio: "ignore" });
+  process.once("exit", () => c.kill()); // 中途失敗也不留下伺服器佔住連線埠
   while (!fs.existsSync(state)) await new Promise((r) => setTimeout(r, 50));
   await new Promise((r) => setTimeout(r, 100));
   return { ...JSON.parse(fs.readFileSync(state, "utf8")), stop: () => new Promise((r) => { c.once("exit", r); c.kill(); }) };
@@ -26,6 +27,9 @@ let n = 0; const step = (t) => console.log("ok " + ++n + " - " + t);
   const newCase = async (p, code) => { await p.fill("#yjrNew", code); await Promise.all([p.waitForNavigation(), p.click("#yjrAdd")]); await p.waitForSelector("#yjrChip"); const ok = p.locator("#privOk"); if (await ok.count()) await ok.click(); };
   const ask = async (p, q, bg) => { await p.click("#cats .chip >> nth=0"); await p.waitForSelector("#q", { state: "visible" }); await p.fill("#q", q); if (bg) await p.fill("#yjBg", bg); await p.click("#toDraw"); };
   const draw = async (p, ss) => { for (const [k, v] of Object.entries(ss)) { await p.waitForSelector(`.layer[data-k="${k}"] .sea[data-s="${v}"]`, { state: "visible" }); await p.click(`.layer[data-k="${k}"] .sea[data-s="${v}"]`); await p.waitForTimeout(700); } };
+  // 頁首要維持一行、按鈕不互相蓋住；解讀要在第一屏看得到
+  const fit = (p) => p.evaluate(() => { const vis = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length); const hit = (q) => { const r = vis(q).map((e) => [e.id || e.textContent.trim(), e.getBoundingClientRect()]); const bad = []; r.forEach(([n, a], i) => { if (a.left < -1 || a.right > innerWidth + 1) bad.push(n + " 超出畫面"); r.slice(i + 1).forEach(([m, c]) => { if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) bad.push(n + "×" + m); }); }); return bad; };
+    return { head: document.querySelector("header").offsetHeight, nav: document.querySelector("#readNav").offsetHeight, ai: Math.round(document.querySelector("#readbox .ai")?.getBoundingClientRect().top || 0), bad: [...hit("header .brand, header .steps span, header .yjr-chip, header .gear"), ...hit("#readNav > .btn, #readEnd > .btn"), ...hit("#tabs button"), ...vis("#readNav .btn, #tabs button, header .gear").filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const c = r.getBoundingClientRect(), q = e.getBoundingClientRect(); return c.left < q.left || c.right > q.right; }).map((e) => (e.id || e.textContent) + " 文字被裁切")] }; });
   let p = await page(s.url);
 
   await shot(p, "1-home"); await p.click("#startBtn"); await shot(p, "2-choose"); await newCase(p, "A001");
@@ -38,12 +42,19 @@ let n = 0; const step = (t) => console.log("ok " + ++n + " - " + t);
   let a = byCode("A001"); assert.equal(a.bg, "甲的秘密背景"); assert.equal(a.sessions.length, 1); assert.deepEqual(a.sessions[0].mv, [0]); assert.notEqual(a.sessions[0].ben, a.sessions[0].bian);
   assert.ok(a.sessions[0].report.includes("甲的問題")); await p.waitForTimeout(300); await shot(p, "3-read"); step("諮詢自動保存：問題、背景、準備、動爻、解讀、報告");
 
-  await p.click("#newq"); await p.waitForTimeout(200); await ask(p, "甲的第二個問題"); await until(() => byCode("A001").sessions.length === 2, "換新議題成為第二筆");
+  for (const [w, h] of [[360, 740], [390, 844], [820, 1180], [1024, 768], [1180, 820], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) for (const tab of ["ben", "sum"]) {
+    await p.setViewportSize({ width: w, height: h }); await p.click(`#tabs [data-t="${tab}"]`); await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(150); const m = await fit(p); if (SHOT) await shot(p, `size-${w}-${tab}`);
+    assert.deepEqual(m.bad, [], `${w}×${h} ${tab}`); assert.ok(m.head <= (w < 701 ? 150 : 74), `${w} 頁首 ${m.head}`); assert.ok(m.nav <= 90, `${w} 頁尾 ${m.nav}`); if (tab === "ben") assert.ok(m.ai > 0 && m.ai < h * 0.75, `${w} 解讀位置 ${m.ai}`);
+  }
+  await p.setViewportSize({ width: 1280, height: 860 }); step("九種螢幕大小：頁首一行、按鈕不重疊、解讀在第一屏");
+  await p.click('#tabs [data-t="ben"]'); for (const x of ["互卦", "變卦", "總覽"]) { assert.ok((await p.locator("#readNext").innerText()).includes(x)); await p.click("#readNext"); } assert.ok(await p.locator("#readEnd #deepBtn").isVisible()); assert.ok(!(await p.locator("#newq").isVisible())); await p.click("#readBack"); assert.equal(await p.locator("#tabs .on").getAttribute("data-t"), "bian"); step("主按鈕依序帶到總覽，回上一段也正確");
+
+  await p.click("#readMoreBtn"); await p.click("#newq"); await p.waitForTimeout(200); await ask(p, "甲的第二個問題"); await until(() => byCode("A001").sessions.length === 2, "換新議題成為第二筆");
   assert.equal(byCode("A001").sessions[0].q, "甲的問題：想轉職"); assert.ok(byCode("A001").sessions[0].ai.bian); step("換新議題：同一位個案新增一筆，前一筆完整保留");
 
   fs.writeFileSync(LOG, ""); await p.evaluate(() => go("read")); await p.evaluate(() => document.getElementById("yjrNext").click()); await p.waitForSelector("#yjrNew"); await newCase(p, "B002");
   assert.equal(await p.inputValue("#yjBg"), ""); await ask(p, "乙的問題"); await draw(p, { 人: "夏", 地: "夏", 天: "夏" }); await p.evaluate(() => go("read"));
-  await until(() => byCode("B002").sessions[0].ai.bian, "乙的解讀"); await p.click("#deepBtn"); await p.fill("#deepQ", "乙的追問"); await p.click("#deepGo"); await until(() => fs.readFileSync(LOG, "utf8").includes("乙的追問"), "追問");
+  await until(() => byCode("B002").sessions[0].ai.bian, "乙的解讀"); await p.click("#readMoreBtn"); await p.click("#deepBtn"); await p.fill("#deepQ", "乙的追問"); await p.click("#deepGo"); await until(() => fs.readFileSync(LOG, "utf8").includes("乙的追問"), "追問");
   assert.ok(!/甲的/.test(fs.readFileSync(LOG, "utf8"))); step("換下一位個案：甲的背景、準備、問題都沒有進入乙的提示詞"); await p.click("#deepClose");
 
   await p.evaluate(() => { document.getElementById("sName").value = "測試師"; document.getElementById("sSave").click(); }); await until(() => JSON.parse(fs.readFileSync(path.join(DATA, "設定.json"), "utf8")).cfg.name === "測試師", "設定存檔");
