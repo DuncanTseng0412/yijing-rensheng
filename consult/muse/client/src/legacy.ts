@@ -199,21 +199,22 @@ function foryou(role,p){const g=Object.assign({},G[p]);g.core=g.core.replace(/[�
  return '如果順著你覺察到的轉變走下去，'+q+'可能會走向：'+g.core+'。到那時要記得：'+g.zj}
 // 專家解讀三段分工：解卦 1 現在的狀態（st）／2 你做事的樣子（tr）／3 可以這樣走（ac），
 // 第三步不呈現、覺察頁不重複；每段只出現一次。
-function bookPart(g,part){const M={st:['現在的狀態　<small style="color:var(--muted);font-weight:normal">'+g.bt+'</small>',g.st],tr:['你做事的樣子',g.tr],ac:['可以這樣走',g.ac]};const m=M[part];return '<div class="book bookone"><h4>'+m[0]+'</h4>'+m[1].map(x=>'<p>'+x+'</p>').join('')+'</div>'}
+function bookPart(g,part,screen){const M={st:['現在的狀態　<small style="color:var(--muted);font-weight:normal">'+g.bt+'</small>',g.st],tr:['你做事的樣子',g.tr],ac:['可以這樣走',g.ac]};const m=screen&&part==='st'?[g.bt,g.st]:M[part];return '<div class="book bookone"><h4>'+m[0]+'</h4>'+m[1].map(x=>'<p>'+x+'</p>').join('')+'</div>'}
+/* 卦頁版面：左邊看卦（插畫、六爻、卦義、轉機），右邊看解讀（卦名、一句重點、輝哥的解讀）；每個名稱只出現一次 */
 function guaHTML(role,p,mv,opts){opts=opts||{};const g=G[p],
- R={ben:'本卦・現在的處境',hu:'2　互卦・處境模式',bian:'3　變卦・行動方案'},
- ST={ben:'現在的處境',hu:'處境模式',bian:'行動方案'},
+ R={ben:'本卦',hu:'互卦',bian:'變卦'},
  LB={ben:['你現在的處境','轉機，可能在這裡'],hu:['過程中會遇到的','要注意的事項'],bian:['轉變之後的走向','行動時，記得']}[role];
- const ai=opts.noAI?'':aiBox(opts.aiKey||role,opts.aiId);
- return '<div class="gua '+role+(opts.read?' aifirst':'')+'"><div class="ghead">'+(opts.read?'<img class="gthumb" src="'+ART(g.n)+'" alt="">':'')+'<span class="role">'+(opts.label||R[role])+'</span><b>'+g.n+'　'+g.name+'</b><span>上卦 '+g.up+'　下卦 '+g.lo+'　｜　'+g.theme+'</span></div>'+
-  '<div class="lay">'+cardHTML(p,mv,opts.ask)+'<div class="rightcol">'+(opts.read?ai:'')+
-  '<div class="info"><div class="hexstate"><div class="hexlines" aria-hidden="true">'+hexHTML(p.split(''),mv)+'</div><div class="hexmeta"><b>'+ST[role]+'</b><span>上卦 '+g.up+'　下卦 '+g.lo+(mv&&mv.size?'　｜　紅色是正在轉動的位置':'')+'</span></div></div>'+
+ return '<div class="gua '+role+(opts.read?' aifirst':'')+'"><div class="lay">'+
+  '<div class="guaside">'+cardHTML(p,null,false)+
+  '<div class="hexstate"><div class="hexlines" aria-hidden="true">'+hexHTML(p.split(''),mv)+'</div><div class="hexmeta"><span>上卦 '+g.up+'</span><span>下卦 '+g.lo+'</span>'+(mv&&mv.size?'<small>紅色是正在轉動的位置</small>':'')+'</div></div>'+
   '<div class="blk"><div class="k">這一卦的意思</div><div class="v">'+g.yi+'</div></div>'+
-  '<div class="blk core"><div class="k">'+LB[0]+'</div><div class="v">'+g.core+'</div></div>'+
   '<div class="blk turn"><div class="k">'+LB[1]+'</div><div class="v">'+g.zj+'</div></div>'+
-  '</div>'+(opts.read?'':ai)+'</div></div>'+
-  (opts.expert?'<div class="sec expertsec"><div class="sec-h">專家解讀</div>'+(role==='ben'?'<p class="gentle" style="margin:0 0 10px">先看個案現在站在哪裡——這一段只談現在的狀態。</p>':'')+bookPart(g,opts.expert)+'</div>':'')+
-  '<div class="sec origwrap"><div class="sec-h">《易經》原文與白話，左右對照慢慢看</div>'+origHTML(p,role==='hu'?null:mv)+'</div></div>'}
+  (opts.ask?'<div class="blk ask"><div class="k">陪你想一想</div><div class="v">'+g.ask+'</div></div>':'')+'</div>'+
+  '<div class="rightcol"><div class="ghead"><div class="gtitle"><small>'+(opts.read?'':(opts.label||R[role])+'・')+'第 '+g.n+' 卦</small><h3>'+g.name+'</h3><span>'+g.theme+'</span></div><img class="gthumb" src="'+ART(g.n)+'" alt=""></div>'+
+  '<div class="glead"><small>'+LB[0]+'</small><p>'+g.core+'</p></div>'+
+  (opts.noAI?'':aiBox(opts.aiKey||role,opts.aiId))+'</div></div>'+
+  (opts.expert?'<div class="sec expertsec"><div class="sec-h">專家解讀</div>'+bookPart(g,opts.expert,true)+'</div>':'')+
+  '<div class="sec origwrap"><div class="sec-h">《易經》原文與白話</div>'+origHTML(p,role==='hu'?null:mv)+'</div></div>'}
 function benPage(){$('benbox').innerHTML=guaHTML('ben',ben(),null,{ask:true});runAI('ben');dxQuestions();[hu(ben()),bian()].forEach(x=>{const im=new Image();im.src=ART(G[x].n)})}
 /* ---------- 第四步：哪裡在轉動（易理人生 1.1）
    AI 依本卦與問事，為每一爻寫一句「如果這一爻變了，你會是什麼樣子」，像覺察卡一樣念給個案聽。
@@ -466,7 +467,7 @@ function aiBox(k,idk){idk=idk||k;const t={ben:CFG.name+'陪你看・現在的處
  return '<div class="ai" id="ai-'+idk+'"><div class="hd"><b>'+t+'</b><span><span class="st" id="ais-'+idk+'"></span></span></div><div class="out" id="aio-'+idk+'">'+(AIC[k]?fmt(AIC[k]):'')+'</div></div>'}
 function fmt(t){const e=t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]).trim();let h='',open=false;
  e.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^【(.+?)】\s*(.*)$/);
-  if(m){if(open)h+='</div>';h+='<div class="aisec" data-h="'+m[1].replace(/"/g,'')+'"><h5>'+(m[1]==='諮詢師建議'?esc(CFG.name)+'建議':m[1])+'</h5>'+(m[2]?'<p>'+m[2]+'</p>':'');open=true}else h+='<p>'+x+'</p>'});
+  if(m){if(open)h+='</div>';h+='<div class="aisec" data-h="'+m[1].replace(/"/g,'')+'"><h5>'+(m[1]==='諮詢師建議'?esc(CFG.name)+'建議':m[1]==='現在的處境'?'從你的問題來看':m[1])+'</h5>'+(m[2]?'<p>'+m[2]+'</p>':'');open=true}else h+='<p>'+x+'</p>'});
  return h+(open?'</div>':'')}
 function advSplit(t){const body=[],adv=[];let inA=false;String(t||'').split(/\n/).forEach(x=>{const m=x.trim().match(/^【(.+?)】\s*(.*)$/);
  if(m){inA=/諮詢師建議/.test(m[1]);if(inA){if(m[2])adv.push(m[2]);return}}(inA?adv:body).push(x)});return{body:body.join('\n').trim(),adv:adv.join('\n').trim()}}

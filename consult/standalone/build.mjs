@@ -134,7 +134,7 @@ const theme = fs.readFileSync(path.join(MUSE, "theme.css"), "utf8");
 fs.writeFileSync(path.join(TMP, "theme.css"), theme.replace('@import "tailwindcss";', '@import "tailwindcss" source("../../muse/client/src");'));
 const twBin = path.join(HERE, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs");
 execFileSync(process.execPath, [twBin, "-i", path.join(TMP, "theme.css"), "-o", path.join(TMP, "tw.css"), "--minify"], { cwd: HERE, stdio: "inherit" });
-fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "records.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "flow.css"), "utf8") : ""));
+fs.writeFileSync(path.join(DIST, "app.css"), bumpType(fs.readFileSync(path.join(TMP, "tw.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "standalone.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "records.css"), "utf8")) + (TYPE_ON ? "\n" + fs.readFileSync(path.join(HERE, "src", "type-fix.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "flow.css"), "utf8") + "\n" + fs.readFileSync(path.join(HERE, "src", "look.css"), "utf8") : ""));
 
 for (const f of fs.readdirSync(path.join(MUSE, "assets"))) {
   if (f.endsWith(".webp")) fs.copyFileSync(path.join(MUSE, "assets", f), path.join(DIST, "assets", f));
