@@ -24,13 +24,18 @@ function Read-State {
 $version = ''
 try { $version = (Get-Content -Raw -Encoding UTF8 (Join-Path $root 'version.json') | ConvertFrom-Json).version } catch {}
 
-# 找出從其他資料夾（或更新前）開著的易理人生：右下角程式與它的背景程式
+# 找出其他正在執行的易理人生：右下角程式與它的背景程式。
+# 別的工具也可能有 launcher\tray.ps1，所以一定要確認那個資料夾裡有「易理人生」的檔案才算
 function Get-OtherYili {
   $all = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='node.exe'")
-  $trays = @($all | Where-Object { $_.ProcessId -ne $PID -and $_.Name -eq 'powershell.exe' -and $_.CommandLine -match '\\launcher\\tray\.ps1' })
-  $ids = @($trays | ForEach-Object { $_.ProcessId })
-  $nodes = @($all | Where-Object { $_.Name -eq 'node.exe' -and $ids -contains $_.ParentProcessId -and $_.CommandLine -match '\\launcher\\server\.mjs' })
-  return @($trays) + @($nodes)
+  $mine = @($all | Where-Object {
+    $_.ProcessId -ne $PID -and $_.CommandLine -match '([A-Za-z]:\\[^":]*)\\launcher\\(tray\.ps1|server\.mjs)' -and (Test-Path (Join-Path $Matches[1] '易理人生*'))
+  })
+  # 先關右下角程式，再關背景程式
+  return @($mine | Where-Object { $_.Name -eq 'powershell.exe' }) + @($mine | Where-Object { $_.Name -eq 'node.exe' })
+}
+function Stop-OtherYili {
+  try { foreach ($p in (Get-OtherYili)) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } } catch {}
 }
 function Enter-Mutex([int]$ms) {
   try { return $mutex.WaitOne($ms) } catch [System.Threading.AbandonedMutexException] { return $true }
@@ -45,12 +50,15 @@ if (-not $created) {
   $old = if ($s -and $s.version) { "（$($s.version)）" } else { '（舊版）' }
   $r = [System.Windows.Forms.MessageBox]::Show("右下角還開著另一份$title$old。`n`n要關掉它，換成這一份（$version）嗎？`n已保存的個案紀錄不受影響；如果正在產生解讀，請先等它寫完。", $title, 'YesNo', 'Question')
   if ($r -ne 'Yes') { if ($s -and $s.url) { Open-Url $s.url }; exit }
-  try { foreach ($p in (Get-OtherYili)) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } } catch {}
+  Stop-OtherYili
   if (-not (Enter-Mutex 5000)) {
     [System.Windows.Forms.MessageBox]::Show("沒有成功關掉另一份。`n`n請在右下角的「易」圖示按右鍵 →「退出」，再雙擊一次「易理人生.bat」。", $title, 'OK', 'Warning') | Out-Null
     exit
   }
 }
+
+# 上次若是直接關掉視窗，背景程式可能還留著，先清掉
+if ($created) { Stop-OtherYili }
 
 # 右下角圖示：圓底「易」字
 function New-YiBitmap {
