@@ -1,15 +1,16 @@
 // 端對端測試：node test/e2e.cjs（需要 Playwright 與先 npm run build）。AI 用假的 gemini 指令，提示詞會記到檔案
-const { chromium } = require("playwright");
+const { chromium } = require(process.env.PW || "playwright"), WIN = process.platform === "win32"; // Windows 用已安裝的 Chrome；Playwright 裝在別處時用 PW 指定
 const { spawn } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert/strict");
 const ROOT = path.join(__dirname, ".."), T = fs.mkdtempSync(path.join(os.tmpdir(), "yili-e2e-")), SHOT = process.env.SHOT_DIR;
 const DATA = path.join(T, "data"), LOG = path.join(T, "prompts.log"), BIN = path.join(T, "bin"), PORT = "39200";
 fs.mkdirSync(BIN); fs.writeFileSync(LOG, "");
-fs.writeFileSync(path.join(BIN, "gemini"), `#!${process.execPath}
+if (WIN) fs.writeFileSync(path.join(BIN, "gemini.cmd"), `@"${process.execPath}" "%~dp0gemini.js" %*\r\n`);
+fs.writeFileSync(path.join(BIN, WIN ? "gemini.js" : "gemini"), `${WIN ? "" : "#!" + process.execPath}
 let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{require("fs").appendFileSync(${JSON.stringify(LOG)},s+"\\n=====\\n");process.stdout.write("【現在的處境】模擬解讀內容。\\n【諮詢師建議】模擬建議。")});`, { mode: 0o755 });
 async function start(...args) {
   const state = path.join(T, "state.json"); fs.rmSync(state, { force: true });
-  const c = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs"), ...args], { env: { ...process.env, PATH: BIN + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: DATA, YILI_PORT: PORT }, stdio: "ignore" });
+  const c = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs"), ...args], { env: { ...process.env, PATH: WIN ? BIN + ";" + process.env.SystemRoot + "\\System32" : BIN + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: DATA, YILI_PORT: PORT }, stdio: "ignore" });
   process.once("exit", () => c.kill()); // 中途失敗也不留下伺服器佔住連線埠
   while (!fs.existsSync(state)) await new Promise((r) => setTimeout(r, 50));
   await new Promise((r) => setTimeout(r, 100));
@@ -21,8 +22,8 @@ const until = async (fn, what) => { for (let i = 0; i < 100; i++) { try { if (fn
 let n = 0; const step = (t) => console.log("ok " + ++n + " - " + t);
 
 (async () => {
-  let s = await start(); const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });
-  const errors = []; const page = async (u) => { const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message)); await p.goto(u); await p.waitForSelector("#yjrHome"); return p; };
+  let s = await start(); const b = await chromium.launch(WIN ? { channel: "chrome" } : {}), ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });
+  const errors = []; const page = async (u, sel = "#yjrHome") => { const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message)); await p.goto(u); await p.waitForSelector(sel); return p; };
   const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join(SHOT, name + ".png") }); };
   const newCase = async (p, code) => { await p.fill("#yjrNew", code); await Promise.all([p.waitForNavigation(), p.click("#yjrAdd")]); await p.waitForSelector("#yjrChip"); const ok = p.locator("#privOk"); if (await ok.count()) await ok.click(); };
   const ask = async (p, q, bg) => { await p.click("#cats .chip >> nth=0"); await p.waitForSelector("#q", { state: "visible" }); await p.fill("#q", q); if (bg) await p.fill("#yjBg", bg); await p.click("#toDraw"); };
@@ -36,7 +37,7 @@ let n = 0; const step = (t) => console.log("ok " + ++n + " - " + t);
   assert.equal(await p.inputValue("#code"), "A001");
   await ask(p, "甲的問題：想轉職", "甲的秘密背景"); await draw(p, { 人: "冬", 地: "春", 天: "夏" });
   await p.evaluate(() => go("aware")); await p.waitForTimeout(500);
-  await p.evaluate(() => { window.YJ_APP.st.dx.lines[0].status = "move"; go("read"); });
+  await p.evaluate(() => { Object.assign(window.YJ_APP.st.dx.lines[0], { ans: "turn", fact: "上週剛公告", status: "move" }); go("read"); });
   await p.evaluate(() => window.YJ_PREP.save([{ t: "甲的準備事項", done: false }]));
   await until(() => { const x = byCode("A001"); return x.sessions[0].ai.benread && x.sessions[0].ai.bian && x.prep["工作發展"]; }, "自動保存");
   let a = byCode("A001"); assert.equal(a.bg, "甲的秘密背景"); assert.equal(a.sessions.length, 1); assert.deepEqual(a.sessions[0].mv, [0]); assert.notEqual(a.sessions[0].ben, a.sessions[0].bian);
@@ -48,6 +49,10 @@ let n = 0; const step = (t) => console.log("ok " + ++n + " - " + t);
   }
   await p.setViewportSize({ width: 1280, height: 860 }); step("九種螢幕大小：頁首一行、按鈕不重疊、解讀在第一屏");
   await p.click('#tabs [data-t="ben"]'); for (const x of ["互卦", "變卦", "總覽"]) { assert.ok((await p.locator("#readNext").innerText()).includes(x)); await p.click("#readNext"); } assert.ok(await p.locator("#readEnd #deepBtn").isVisible()); assert.ok(!(await p.locator("#newq").isVisible())); await p.click("#readBack"); assert.equal(await p.locator("#tabs .on").getAttribute("data-t"), "bian"); step("主按鈕依序帶到總覽，回上一段也正確");
+
+  const kept = () => { const { ai, sum, report, mv, thread } = byCode("A001").sessions[0]; return { ai, sum, report, mv, thread }; }, before = kept(); await p.evaluate(() => localStorage.removeItem("yjrs-ai-v1")); // 沒有解讀快取也要保得住
+  await p.close(); await s.stop(); s = await start(); p = await page(s.url, "#yjrTop"); await p.waitForTimeout(3500); assert.ok(before.ai.bian); assert.deepEqual(kept(), before);
+  await p.click('#tabs [data-t="bian"]'); await p.waitForTimeout(2000); assert.deepEqual(kept().ai, before.ai); step("諮詢到一半關掉再開：已存的解讀與報告不會被蓋掉");
 
   await p.click("#readMoreBtn"); await p.click("#newq"); await p.waitForTimeout(200); await ask(p, "甲的第二個問題"); await until(() => byCode("A001").sessions.length === 2, "換新議題成為第二筆");
   assert.equal(byCode("A001").sessions[0].q, "甲的問題：想轉職"); assert.ok(byCode("A001").sessions[0].ai.bian); step("換新議題：同一位個案新增一筆，前一筆完整保留");
