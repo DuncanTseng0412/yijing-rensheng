@@ -70,7 +70,8 @@ test("Claude 用乾淨模式執行；舊版不認得參數時改用原本的方�
     const child = spawn(process.execPath, [fileURLToPath(new URL("../launcher/server.mjs", import.meta.url))], { env: { ...process.env, PATH: dir + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: state, YILI_DATA_DIR: path.join(dir, "d"), YILI_PORT: String(port) }, stdio: "ignore" });
     try {
       for (let i = 0; i < 200 && !(fs.existsSync(state) && fs.readFileSync(state, "utf8")); i++) await new Promise((r) => setTimeout(r, 50));
-      const u = new URL(JSON.parse(fs.readFileSync(state, "utf8")).url);
+      const info = JSON.parse(fs.readFileSync(state, "utf8")), u = new URL(info.url);
+      assert.equal(path.resolve(info.root), path.resolve(fileURLToPath(new URL("..", import.meta.url)))); assert.match(info.version, /^\d+\.\d+\.\d+/);
       const r = await fetch(u.origin + "/api/ai", { method: "POST", headers: { "x-yj-token": u.searchParams.get("t") }, body: JSON.stringify({ tool: "claude", prompt: "測試" }) });
       return (await r.json()).text;
     } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }

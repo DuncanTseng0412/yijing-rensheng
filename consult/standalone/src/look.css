@@ -204,3 +204,26 @@ main{max-width:1184px}
 .yjr-cards img{border-radius:8px}
 @media(max-width:480px){.page .nav{gap:7px;padding-inline:8px}.page .nav>.btn{padding-inline:10px;letter-spacing:0}.page .nav>.btn.gold{flex:1 1 0;min-width:0;padding-inline:4px}}
 @media(max-width:374px){.page .nav>.btn{font-size:15px}}
+.yj-ver{display:block;margin-top:26px;font-size:14px;color:var(--sub)}
+
+/* 第四步：六爻提問 */
+.dxfit{padding:4px 0 24px;display:grid;gap:12px}
+.dxfit p{margin:0}
+.dxfit .dxs{font-family:var(--serif);font-size:20px;line-height:1.8;color:var(--ink)}
+.dxyn.dx3{flex-wrap:wrap}
+.dxyn.dx3 button{max-width:none;flex:1 1 130px;padding:8px 14px}
+.dxfact{display:grid;gap:6px;font-size:16px;color:var(--ink)}
+.dxfact input,.dxedit input{width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;font:inherit;font-size:17px}
+.dxedit{display:grid;gap:12px}
+.dxedit label{display:grid;gap:4px;font-size:15px;color:var(--sub)}
+.dxtool{margin:0;color:var(--sub)}
+.dxtool small{font-size:15px}
+#awbox .linkbtn{text-decoration:underline;text-underline-offset:4px;margin-left:10px}
+.dxreview{border-top:1px solid var(--rule);padding:20px 0 8px;font-size:17px;line-height:1.8}
+.dxreview b{font-family:var(--serif);font-size:20px}
+.dxreview ul{margin:8px 0;padding-left:1.3em}
+.dxreview small{color:var(--sub);font-size:15px}
+.dxbridge p{margin:0 0 12px;line-height:1.8}
+.dxbridge p span{color:var(--red)}
+.dxbridge .dxask{font-family:var(--serif);font-size:19px}
+body.yj-client .dxtool,body.yj-client .dxreview,body.yj-client .dxedit{display:none!important}

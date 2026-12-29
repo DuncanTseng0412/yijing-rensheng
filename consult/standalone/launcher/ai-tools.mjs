@@ -9,7 +9,7 @@ const WIN = process.platform === "win32";
 const TOOLS = [
   { key: "1", name: "ChatGPT（Codex，用 ChatGPT 帳號登入）", pkg: "@openai/codex", bin: "codex", quit: "/quit" },
   { key: "2", name: "Gemini（Gemini CLI，只限公司授權；Google 已停止個人帳號使用）", pkg: "@google/gemini-cli", bin: "gemini", quit: "/quit" },
-  { key: "3", name: "Claude（Claude Code，用 Claude 付費方案登入，建議）", pkg: "@anthropic-ai/claude-code", bin: "claude", quit: "/exit" },
+  { key: "3", name: "Claude（Claude Code，用 Claude 付費方案登入，建議）", pkg: "@anthropic-ai/claude-code", bin: "claude", quit: "/exit", login: ["auth", "login"] },
 ];
 const run = (cmd, args) => spawnSync(cmd, args, { stdio: "inherit", shell: WIN }).status === 0;
 // Windows 下載包附有 npm：AI 工具裝在易理人生資料夾的 runtime\ai 裡，不裝到系統
@@ -31,11 +31,18 @@ if (mode === "install") {
   if (!npm(["install", "-g", t.pkg])) {
     console.log("\n  安裝沒有成功。請確認網路連線，或截圖給輝哥。");
   } else {
-    console.log("\n  安裝完成！接下來會開啟 " + t.bin + "，請依畫面登入帳號。");
-    console.log("  登入完成後，輸入 " + t.quit + " 再按 Enter 離開。");
+    if (t.login) console.log("\n  安裝完成！接下來會打開瀏覽器，請登入你的帳號並按同意，登入完會自動回到這裡。");
+    else {
+      console.log("\n  安裝完成！接下來會開啟 " + t.bin + "，請依畫面登入帳號。");
+      console.log("  登入完成後，輸入 " + t.quit + " 再按 Enter 離開。");
+    }
     await rl.question("\n  準備好了請按 Enter：");
     rl.close();
-    run(t.bin, []);
+    if (!t.login) run(t.bin, []);
+    else if (!run(t.bin, t.login)) { // 登入沒有完成，或舊版沒有這個指令：改開一般畫面
+      console.log("\n  登入沒有完成，改用一般畫面。請輸入 /login 按 Enter 登入，完成後輸入 " + t.quit + " 離開。\n");
+      run(t.bin, []);
+    }
     console.log("\n  完成。回到易理人生的畫面，按「重新試一次」即可使用。");
   }
 } else {

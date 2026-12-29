@@ -21,15 +21,44 @@ function Read-State {
   try { return (Get-Content -Raw -Encoding UTF8 $state | ConvertFrom-Json) } catch { return $null }
 }
 
-# 已經開著一份：直接打開網頁，不重複啟動
+$version = ''
+try { $version = (Get-Content -Raw -Encoding UTF8 (Join-Path $root 'version.json') | ConvertFrom-Json).version } catch {}
+
+# 找出其他正在執行的易理人生：右下角程式與它的背景程式。
+# 別的工具也可能有 launcher\tray.ps1，所以一定要確認那個資料夾裡有「易理人生」的檔案才算
+function Get-OtherYili {
+  $all = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='node.exe'")
+  $mine = @($all | Where-Object {
+    $_.ProcessId -ne $PID -and $_.CommandLine -match '([A-Za-z]:\\[^":]*)\\launcher\\(tray\.ps1|server\.mjs)' -and (Test-Path (Join-Path $Matches[1] '易理人生*'))
+  })
+  # 先關右下角程式，再關背景程式
+  return @($mine | Where-Object { $_.Name -eq 'powershell.exe' }) + @($mine | Where-Object { $_.Name -eq 'node.exe' })
+}
+function Stop-OtherYili {
+  try { foreach ($p in (Get-OtherYili)) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } } catch {}
+}
+function Enter-Mutex([int]$ms) {
+  try { return $mutex.WaitOne($ms) } catch [System.Threading.AbandonedMutexException] { return $true }
+}
+
+# 已經開著同一份：直接打開網頁。開著的是另一份（多半是舊版）：問過後關掉它，換成這一份
 $created = $false
 $mutex = New-Object System.Threading.Mutex($true, "Local\YiliRensheng", [ref]$created)
 if (-not $created) {
   $s = Read-State
-  if ($s -and $s.url) { Open-Url $s.url }
-  else { [System.Windows.Forms.MessageBox]::Show("$title 已經在右下角執行中。", $title) | Out-Null }
-  exit
+  if ($s -and $s.url -and $s.root -eq $root -and $s.version -eq $version) { Open-Url $s.url; exit }
+  $old = if ($s -and $s.version) { "（$($s.version)）" } else { '（舊版）' }
+  $r = [System.Windows.Forms.MessageBox]::Show("右下角還開著另一份$title$old。`n`n要關掉它，換成這一份（$version）嗎？`n已保存的個案紀錄不受影響；如果正在產生解讀，請先等它寫完。", $title, 'YesNo', 'Question')
+  if ($r -ne 'Yes') { if ($s -and $s.url) { Open-Url $s.url }; exit }
+  Stop-OtherYili
+  if (-not (Enter-Mutex 5000)) {
+    [System.Windows.Forms.MessageBox]::Show("沒有成功關掉另一份。`n`n請在右下角的「易」圖示按右鍵 →「退出」，再雙擊一次「易理人生.bat」。", $title, 'OK', 'Warning') | Out-Null
+    exit
+  }
 }
+
+# 上次若是直接關掉視窗，背景程式可能還留著，先清掉
+if ($created) { Stop-OtherYili }
 
 # 右下角圖示：圓底「易」字
 function New-YiBitmap {
@@ -76,6 +105,8 @@ $miRemove = $menu.Items.Add('移除 AI 工具…')
 $miLink = $menu.Items.Add('建立桌面捷徑')
 [void]$menu.Items.Add('-')
 $miQuit = $menu.Items.Add('退出')
+$miVer = $menu.Items.Add("版本 $version")
+$miVer.Enabled = $false
 $icon.ContextMenuStrip = $menu
 
 # 內建的 Node.js（第一次使用時自動解壓，約十幾秒）
@@ -227,6 +258,19 @@ $timer.add_Tick({
   }
 })
 $timer.Start()
+
+# 桌面捷徑還指著別的資料夾（多半是舊版）時，直接改成這一份並告知；不然下次從捷徑又會打開舊版
+try {
+  $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '易理人生.lnk'
+  if (Test-Path $lnk) {
+    $to = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
+    if ($to -ne (Join-Path $root '易理人生.bat')) {
+      [void](Test-FirstAsk 'link')
+      New-DesktopLink $true
+      [System.Windows.Forms.MessageBox]::Show("桌面的「易理人生」捷徑原本指向另一個資料夾，已改成打開這一份（$version）。", $title) | Out-Null
+    }
+  }
+} catch {}
 
 [System.Windows.Forms.Application]::Run()
 $mutex.ReleaseMutex()
