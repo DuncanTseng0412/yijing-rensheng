@@ -169,7 +169,7 @@ function injectBackground() {
   box.className = "yj-bg";
   box.innerHTML = '<label class="f" for="yjBg">背景摘要（選填）</label>' +
     '<p class="stagehint" style="margin:0 0 6px">例如：身體限制、家庭與接送、過去工作經歷、已經試過的事。只給 AI 參考，讓建議更貼近個案，不會印在報告上。</p>' +
-    '<textarea class="t" id="yjBg" placeholder="例如：47 歲，車禍後不能久坐久站；做過診所櫃檯、幼兒助教；會手繪，正在學 AI 繪圖"></textarea>';
+    '<textarea class="t" id="yjBg" placeholder="例如：在餐飲業做了十年，晚上要接孩子；學過烘焙；最近投了幾份履歷，還沒有回音"></textarea>';
   const anchor = q.parentElement.querySelector("details.fold") || q;
   anchor.insertAdjacentElement("afterend", box);
   const t = document.getElementById("yjBg");
