@@ -48,11 +48,23 @@ export async function prepareRecords() {
     try { CASE = await api("GET", "/api/records/case?id=" + encodeURIComponent(CUR.caseId)); }
     catch (e) { if (e.code === "not_found") { wipe(); CUR = {}; } }
   }
-  const r = obj(get(K.resume));
+  const r = obj(get(K.resume)); if (!r.ai) reopen(r);
   if (r.ai) { window.YJ_AIC0 = r.ai; window.YJ_SUM0 = r.sum || null; resumed = true; }
   try { localStorage.removeItem(K.resume); } catch (e) {}
-  window.YJ_PRIV_TXT = "解讀時，個案的主述、季節、確認的描述和背景摘要，會送到你選用的 AI 服務（例如 Claude、ChatGPT、Gemini）產生解讀。請用代號，不要輸入姓名、電話或公司名稱。個案紀錄存成這台電腦上的檔案，不會上傳；可以在「個案紀錄」備份或刪除。";
+  window.YJ_PRIV_TXT = "解讀時，個案的主述、季節、六爻的回答和背景摘要，會送到你選用的 AI 服務（例如 Claude、ChatGPT、Gemini）產生解讀。請用代號，不要輸入姓名、電話或公司名稱。個案紀錄存成這台電腦上的檔案，不會上傳；可以在「個案紀錄」備份或刪除。";
   return true;
+}
+// 關掉再開、重新整理：先把這一次已存的解讀帶回來，自動保存才不會用空白的解讀蓋掉它。
+// 內容不一樣時：紀錄後來被別的瀏覽器或分頁更新過，以紀錄為準；否則是這裡剛改、還沒存到的，以瀏覽器為準。
+// CUR.at 是這個瀏覽器最後一次存檔的時間；1.4.0 以前沒有記，改看哪一份走得比較後面。
+const same = (x) => JSON.stringify([x.cat || "", x.q || "", obj(JSON.stringify(x.sea || {})), [...(x.mv || [])].sort(), (x.dx || {}).lines || []]);
+function reopen(r) {
+  const s = CASE && CUR.sid && (CASE.sessions || []).find((x) => x.id === CUR.sid); if (!s || !s.snap) return;
+  const now = [get(K.ses), sessionStorage.getItem(K.ses)].map(obj).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+  const newer = CUR.at ? CUR.at === s.updatedAt : (now.reached || 0) > (s.snap.reached || 0);
+  if (same(now) !== same(s.snap)) { if (newer) return; put(K.ses, JSON.stringify({ ...s.snap, ts: Date.now() })); }
+  CUR.at = s.updatedAt; put(K.cur, JSON.stringify(CUR));
+  r.ai = s.ai || {}; r.sum = s.sum || null;
 }
 function wipe() { WORK.forEach((k) => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }); }
 // 換個案、接續舊紀錄都重新載入頁面，前一位的內容不會留在畫面或提示詞裡
@@ -98,7 +110,7 @@ function drain() {
   if (!box.length) return Promise.resolve(true);
   busy = (async () => {
     try {
-      while (box.length) { const x = box[0]; x.sending = true; await api("POST", x.path, x.body); box = box.filter((y) => y !== x); savedAt = Date.now(); }
+      while (box.length) { const x = box[0]; x.sending = true; const done = await api("POST", x.path, x.body); if (x.body.session && x.body.session.id === CUR.sid) { CUR.at = done.updatedAt; put(K.cur, JSON.stringify(CUR)); } box = box.filter((y) => y !== x); savedAt = Date.now(); }
       problem = null; return true;
     } catch (e) { if (box[0]) box[0].sending = false; problem = e; return false; }
     finally { busy = null; chip(); }

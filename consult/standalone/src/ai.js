@@ -125,6 +125,8 @@ async function viaTools(tools, prefer, prompt) {
 
 // 所有 AI 共用的輸出規則與整理：直接給結果，不要開場白，不用 Markdown 符號
 const RULES = "\n\n【輸出格式規則】直接從第一個【標題】開始寫，不要任何開場白、前言或「以下是……」之類的說明，也不要結尾客套話。標題只用【】，不要使用 **、#、* 等 Markdown 符號。不要逐字複述訪談摘要，直接寫出結果。";
+// 稱呼規則：所有提示詞（含 JSON 格式）都加上，免得同一位個案在不同段落一下「他」一下「她」
+const PERSON = "\n\n【稱呼規則】除非個案的主述或背景摘要明確寫出性別，否則提到個案時一律寫「個案」，不要用「他」或「她」，也不要自行推測性別；前面的解讀或指示用了「他」「她」也不要沿用。對個案說的句子照常用「你」。";
 function clean(t) {
   let s = String(t || "").replace(/\r/g, "");
   s = s.replace(/\*\*/g, "").replace(/^#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+(?=【)/gm, "");
@@ -139,6 +141,7 @@ export async function interpret(prompt) {
   return { text: clean(r.text) };
 }
 async function interpretRaw(prompt) {
+  prompt += PERSON;
   const c = loadAI();
   if (c.provider === "auto") {
     const s = await claudeSample();
