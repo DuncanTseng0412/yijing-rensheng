@@ -1,15 +1,16 @@
-// 重拍《快速上手》截圖：先在 consult/standalone 執行 npm run build，再執行 node docs/快速上手/shots.cjs（需要 Playwright）
+// 重拍《快速上手》截圖：先在 consult/standalone 執行 npm run build，再執行 node docs/快速上手/shots.cjs（需要 Playwright；Windows 用已安裝的 Chrome，Playwright 裝在別處時用 PW 指定資料夾，OUT 可指定輸出資料夾）
 // AI 用假的 claude 指令回示範文字，不會連網，也不含真實個案。
-const { chromium } = require("playwright");
+const { chromium } = require(process.env.PW || "playwright"), WIN = process.platform === "win32";
 const { spawn } = require("child_process");
 const fs = require("fs"), os = require("os"), path = require("path");
-const ROOT = path.join(__dirname, "../../consult/standalone"), OUT = path.join(__dirname, "img");
+const ROOT = path.join(__dirname, "../../consult/standalone"), OUT = process.env.OUT || path.join(__dirname, "img");
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "yili-shot-")), BIN = path.join(T, "bin"), DATA = path.join(T, "data"), STATE = path.join(T, "s.json");
 
 const A = {
   lines: JSON.stringify({ lines: [
-    "你已經不再主動找對方聊天，只在必要時交代事情。", "你原本固定的私下交流，最近停了下來。", "你和主管之間，開始有了新的回報方式。",
-    "你已經不再急著替兩邊傳話，先把話停下來。", "你已經不再等主管先定調，原本的例行討論也停了。", "你開始把想法寫成文字，請對方先看過再談。"].map((s, line) => ({ line, s })) }),
+    ["你和主管私下的交流，還和以前一樣，還是開始變少？", "和以前一樣", "開始變少"], ["願意幫你們居中說話的同事，還在幫忙，還是開始退開？", "還在幫忙", "開始退開"],
+    ["你最想跟主管說的那句話，還放在心裡，還是已經說出口？", "還放在心裡", "已經說出口"], ["你替兩邊傳話的習慣，還在持續，還是開始停下來？", "還在持續", "開始停下來"],
+    ["部門裡等主管定調的做法，還是老樣子，還是開始鬆動？", "還是老樣子", "開始鬆動"], ["公司裡新的溝通方式，還沒有著落，還是已經開始試？", "還沒有著落", "已經開始試"]].map(([q, a, b], line) => ({ line, q, a, b, t: "" })) }),
   ben: "【這一卦在說什麼】兌是兩座相連的湖，水流相通，彼此滋養。大象說「君子以朋友講習」，喜悅來自真誠的交流。\n【對照個案的處境】你很願意溝通，也花了力氣維持和氣，只是表面的和諧，還沒有換來彼此的理解。",
   benread: "【現在的處境】你和主管常常談，卻總覺得沒有談到重點。你在意和諧，所以先顧對方的感受，真正想說的反而留在心裡。卡住的地方不是說得不夠多，而是還沒有一起確認「我們在談同一件事」。\n【諮詢師建議】先肯定個案願意溝通的用心，再陪個案分清楚：哪些是事實，哪些是自己的猜測。",
   hu: "【處境模式】你習慣照顧每個人的感受，先把自己的角色做好，再等對方理解。\n【原文怎麼說】家人卦大象「君子以言有物，而行有恆」：說話有內容，做事有始終。\n【對照個案】你的體貼讓人願意靠近，也容易讓主管以為你沒有意見。\n【要注意的事項】別把「沒有反對」當成「已經同意」。\n【諮詢師建議】請個案回想一次談得順利的經驗，找出當時做對了什麼。",
@@ -22,9 +23,10 @@ const pick = [["六爻定義", "lines"], ["「結果總覽」，給諮詢師", "
 
 (async () => {
   fs.mkdirSync(BIN); fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(BIN, "claude"), `#!${process.execPath}\nconst A=${JSON.stringify(A)},P=${JSON.stringify(pick)};let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=P.find(x=>s.includes(x[0]));process.stdout.write(k?A[k[1]]:"示範文字")});`, { mode: 0o755 });
-  const srv = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs")], { env: { ...process.env, PATH: BIN + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: STATE, YILI_DATA_DIR: DATA, YILI_PORT: "39310" }, stdio: "ignore" });
-  const b = await chromium.launch();
+  const fake = path.join(BIN, WIN ? "claude.js" : "claude"); if (WIN) fs.writeFileSync(path.join(BIN, "claude.cmd"), `@"${process.execPath}" "%~dp0claude.js"\r\n`);
+  fs.writeFileSync(fake, `${WIN ? "" : "#!" + process.execPath + "\n"}const A=${JSON.stringify(A)},P=${JSON.stringify(pick)};let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=P.find(x=>s.includes(x[0]));process.stdout.write(k?A[k[1]]:"示範文字")});`, { mode: 0o755 });
+  const srv = spawn(process.execPath, [path.join(ROOT, "launcher/server.mjs")], { env: { ...process.env, PATH: WIN ? BIN + ";" + process.env.SystemRoot + "\\System32" : BIN + ":/usr/bin:/bin", YILI_NO_OPEN: "1", YILI_STATE_FILE: STATE, YILI_DATA_DIR: DATA, YILI_PORT: "39310" }, stdio: "ignore" });
+  const b = await chromium.launch(WIN ? { channel: "chrome" } : {});
   try {
     while (!fs.existsSync(STATE)) await new Promise((r) => setTimeout(r, 50));
     const p = await (await b.newContext({ viewport: { width: 1280, height: 780 }, deviceScaleFactor: 1.5 })).newPage();
@@ -40,9 +42,11 @@ const pick = [["六爻定義", "lines"], ["「結果總覽」，給諮詢師", "
     await p.click("#toDraw");
     for (const [k, v] of [["人", "秋"], ["地", "夏"], ["天", "春"]]) { const s = `.layer[data-k="${k}"] .sea[data-s="${v}"]`; await p.waitForSelector(s, { state: "visible" }); if (k === "地") await shot("05-draw"); await p.click(s); await p.waitForTimeout(700); }
     await p.evaluate(() => go("ben")); await p.waitForTimeout(2500); await shot("06-ben");
-    await p.evaluate(() => go("aware")); await p.waitForSelector('[data-yn="4"][data-v="move"]'); await p.waitForFunction(() => /傳話/.test(document.querySelector("#awbox").innerText));
-    await p.click('[data-yn="3"][data-v="move"]'); await p.click('[data-yn="4"][data-v="move"]'); await top("#dxL3", 210); await shot("07-lines");
-    await p.click("#awNext"); await p.waitForTimeout(500); await shot("08-bian");
+    await p.evaluate(() => go("aware")); await p.waitForFunction(() => /傳話/.test(document.querySelector("#awbox").innerText));
+    await p.click('[data-fit="yes"]'); for (const i of [0, 1, 2, 5]) await p.click(`[data-ans="${i}"][data-v="same"]`);
+    for (const [i, t] of [[3, "上週起請兩邊直接談，不再幫忙轉達"], [4, "這個月的例會，大家先提方案再討論"]]) { await p.click(`[data-ans="${i}"][data-v="turn"]`); await p.fill(`[data-fact="${i}"]`, t); }
+    await p.evaluate(() => document.activeElement.blur()); await top("#dxL3", 130); await shot("07-lines");
+    await p.click("#awNext"); await p.waitForSelector("#dxRev:not([hidden])"); await p.click("#awNext"); await p.waitForSelector(".dxbridge"); await p.waitForTimeout(500); await shot("08-bian");
     await p.click("#awNext"); await p.waitForFunction(() => window.YJ_APP.st && /還沒有一起確認/.test(document.querySelector("#readbox").innerText), null, { timeout: 15000 }); await shot("09-read");
     await p.evaluate(() => [...document.querySelectorAll("#tabs button")].find((x) => /總覽/.test(x.innerText)).click()); await p.waitForFunction(() => /三個卦連起來看/.test(document.body.innerText)); await top(".sm-cols", 190); await shot("10-sum"); await top(".sm-sum", 420); await shot("11-sum2");
     await p.click("#deepBtn"); await p.fill("#deepQ", "我可以主動約主管談嗎？"); await p.click("#deepGo"); await p.waitForFunction(() => /至臨/.test(document.body.innerText)); await shot("12-deep"); await p.click("#deepClose");
@@ -50,7 +54,7 @@ const pick = [["六爻定義", "lines"], ["「結果總覽」，給諮詢師", "
     await p.waitForTimeout(1600); await p.reload(); await p.waitForSelector("#yjrTop"); await p.waitForTimeout(800); await p.click("#yjrTop"); await p.waitForSelector(".yjr-case");
     const rec = JSON.parse(fs.readFileSync(path.join(DATA, "個案", fs.readdirSync(path.join(DATA, "個案")).find((f) => f.endsWith(".json"))), "utf8")).sessions[0];
     if (rec.mv.join() !== "3,4" || !rec.q || !rec.report.includes(rec.q)) throw new Error("存檔內容不對：" + JSON.stringify([rec.mv, rec.q]));
-    await p.evaluate(() => { for (const e of document.querySelectorAll("#yjrModal *")) if (!e.children.length || /紀錄存在這台電腦/.test(e.textContent) && e.tagName === "P") e.innerHTML = e.innerHTML.replace(/\/[^<]*yili-shot-[^<]*data/, "C:\\Users\\你的名稱\\易理人生紀錄"); });
+    await p.evaluate(() => { for (const e of document.querySelectorAll("#yjrModal *")) if (!e.children.length || /紀錄存在這台電腦/.test(e.textContent) && e.tagName === "P") e.innerHTML = e.innerHTML.replace(/(?:\/|[A-Z]:\\)[^<]*yili-shot-[^<]*data/, "C:\\Users\\你的名稱\\易理人生紀錄"); });
     await shot("14-list");
     console.log("頁面錯誤", errors);
   } finally { await b.close(); srv.kill(); }

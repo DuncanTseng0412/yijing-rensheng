@@ -1,7 +1,7 @@
 // 產生 PDF：node docs/快速上手/pdf.cjs <輸出檔>。FONTS 指向含 @fontsource/noto-sans-tc、noto-serif-tc 的資料夾時會用思源字體。
-const { chromium } = require("playwright"); const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
+const { chromium } = require(process.env.PW || "playwright"); const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage(), F = process.env.FONTS; const src = path.join(__dirname, "快速上手.html"), tmp = path.join(__dirname, ".tmp.html");
+  const b = await chromium.launch(process.platform === "win32" ? { channel: "chrome" } : {}), p = await b.newPage(), F = process.env.FONTS; const src = path.join(__dirname, "快速上手.html"), tmp = path.join(__dirname, ".tmp.html");
   const face = F ? [["YSans", "sans", 400], ["YSans", "sans", 700], ["YSerif", "serif", 700]].flatMap(([n, k, w]) => ["latin", "chinese-traditional"].map((s) => `@font-face{font-family:${n}${s === "latin" ? "L" : ""};font-weight:${w};src:url(${pathToFileURL(path.join(F, `noto-${k}-tc/files/noto-${k}-tc-${s}-${w}-normal.woff2`))})}`)).join("") : "";
   fs.writeFileSync(tmp, fs.readFileSync(src, "utf8").replace("<style>", "<style>" + face).replace(/"YSans"/g, '"YSansL","YSans"').replace(/"YSerif"/g, '"YSerifL","YSerif"'));
   try {
