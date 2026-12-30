@@ -1,8 +1,10 @@
 ﻿# 易理人生・右下角小圖示（Windows）
 # 雙擊「易理人生.bat」後，程式縮到右下角（通知區域），不會出現黑色視窗。
 #   雙擊圖示：打開易理人生
-#   按右鍵：打開／個案紀錄資料夾／手機平板連線／安裝或移除 AI 工具／桌面捷徑／退出
-# 退出時一併關閉背景程式。
+#   按右鍵：打開／個案紀錄資料夾／手機平板連線／安裝或移除 AI 工具／桌面捷徑／開機自動啟動／重新啟動／退出
+# 退出時一併關閉背景程式。重新啟動會連這個右下角程式一起換成資料夾裡最新的版本。
+# -Quiet：開機自動啟動用，只放圖示、不打開網頁。-Lan：重新啟動時保留手機平板連線。
+param([switch]$Quiet, [switch]$Lan)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -103,7 +105,9 @@ $miLanUrl.Visible = $false
 $miInstall = $menu.Items.Add('安裝 AI 工具…')
 $miRemove = $menu.Items.Add('移除 AI 工具…')
 $miLink = $menu.Items.Add('建立桌面捷徑')
+$miAuto = $menu.Items.Add('開機時自動啟動')
 [void]$menu.Items.Add('-')
+$miRestart = $menu.Items.Add('重新啟動')
 $miQuit = $menu.Items.Add('退出')
 $miVer = $menu.Items.Add("版本 $version")
 $miVer.Enabled = $false
@@ -150,7 +154,7 @@ function Start-Yili([bool]$lan) {
 function Stop-Yili {
   try { if ($script:proc -and -not $script:proc.HasExited) { $script:proc.Kill(); [void]$script:proc.WaitForExit(3000) } } catch {}
 }
-Start-Yili $false
+Start-Yili ([bool]$Lan)
 
 # 只問一次：問過就留一個記號檔
 function Test-FirstAsk([string]$name) {
@@ -179,6 +183,33 @@ function New-DesktopLink([bool]$quiet) {
     [System.Windows.Forms.MessageBox]::Show("沒有成功建立捷徑。`n`n可以在「易理人生.bat」上按右鍵 →「傳送到」→「桌面（建立捷徑）」。", $title, 'OK', 'Warning') | Out-Null
   }
 }
+
+# 開機自動啟動：在「啟動」資料夾放一個捷徑，再按一次就取消
+$trayArgs = 'powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $here 'tray.ps1') + '"'
+$conhost  = Join-Path $env:SystemRoot 'System32\conhost.exe'
+$autoLink = Join-Path ([Environment]::GetFolderPath('Startup')) '易理人生.lnk'
+function Switch-AutoStart {
+  try {
+    if (Test-Path $autoLink) {
+      Remove-Item $autoLink -Force
+      $msg = '已取消開機自動啟動。'
+    } else {
+      $link = (New-Object -ComObject WScript.Shell).CreateShortcut($autoLink)
+      $link.TargetPath = $conhost
+      $link.Arguments = "$trayArgs -Quiet"
+      $link.WorkingDirectory = $root
+      $link.WindowStyle = 7
+      $link.Save()
+      $msg = '以後開機後，「易」圖示會自動出現在右下角，不會打開網頁。'
+    }
+    $miAuto.Checked = (Test-Path $autoLink)
+    $icon.ShowBalloonTip(4000, $title, $msg, 'Info')
+  } catch {
+    [System.Windows.Forms.MessageBox]::Show("沒有成功更改開機自動啟動。`n`n$($_.Exception.Message)", $title, 'OK', 'Warning') | Out-Null
+  }
+}
+$miAuto.Checked = (Test-Path $autoLink)
+$script:restart = $false
 
 function Do-Quit {
   if ($script:quitting) { return }
@@ -219,6 +250,13 @@ $miLanUrl.add_Click({ Show-Lan })
 $miInstall.add_Click({ Open-AiTools 'install' })
 $miRemove.add_Click({ Open-AiTools 'remove' })
 $miLink.add_Click({ New-DesktopLink $false })
+$miAuto.add_Click({ Switch-AutoStart })
+$miRestart.add_Click({
+  $r = [System.Windows.Forms.MessageBox]::Show("要重新啟動，換成最新的程式嗎？`n`n會打開新分頁，舊分頁請關掉。如果正在產生解讀，請先等它寫完。已保存的個案紀錄不受影響。", $title, 'YesNo', 'Question')
+  if ($r -ne 'Yes') { return }
+  $script:restart = $true
+  Do-Quit
+})
 $miQuit.add_Click({ Do-Quit })
 
 # 等程式就緒、並留意它是否意外結束
@@ -241,7 +279,8 @@ $timer.add_Tick({
       $icon.Text = if ($script:lan) { "$title（手機平板連線中）" } else { $title }
       $miLan.Text = if ($script:lan) { '關閉手機平板連線' } else { '開啟手機平板連線' }
       $miLanUrl.Visible = $script:lan
-      Open-Url $script:url
+      if (-not ($Quiet -and $script:firstRun)) { Open-Url $script:url }
+      if ($Quiet) { $script:firstRun = $false }
       if ($script:firstRun) {
         $script:firstRun = $false
         $icon.ShowBalloonTip(4000, "$title 已在右下角", '雙擊圖示打開；其他功能與退出請按右鍵。', 'Info')
@@ -274,3 +313,10 @@ try {
 
 [System.Windows.Forms.Application]::Run()
 $mutex.ReleaseMutex()
+$mutex.Dispose()
+# 重新啟動：先放掉上面的鎖，再開一個全新的右下角程式
+if ($script:restart) {
+  $more = if ($script:lan) { ' -Lan' } else { '' }
+  if (Test-Path $conhost) { Start-Process $conhost -ArgumentList "$trayArgs$more" -WorkingDirectory $root }
+  else { Start-Process powershell -ArgumentList ($trayArgs.Substring(11) + $more) -WindowStyle Hidden -WorkingDirectory $root }
+}
